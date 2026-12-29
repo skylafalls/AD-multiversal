@@ -1,0 +1,31 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": [
+    "typescript",
+    "unicorn",
+    "oxc",
+    "vue",
+    "import",
+    "typescript"
+  ],
+  "categories": {
+    "correctness": "error",
+    "suspicious": "error",
+    "pedantic": "warn",
+    "perf": "error",
+  },
+  "rules": {
+    // turn off the unsafe-anything rules cause this codebase sucks and i dont want
+    // to be met with 500 warnings
+    "typescript/no-unsafe-member-access": "off",
+    "typescript/no-unsafe-call": "off",
+    "typescript/no-unsafe-assignment": "off",
+    "typescript/no-unsafe-return": "off",
+    "typescript/no-unsafe-argument": "off",
+    "typescript/strict-boolean-expressions": "off",
+    "max-lines-per-function": "off"
+  },
+  "env": {
+    "builtin": true
+  },
+}

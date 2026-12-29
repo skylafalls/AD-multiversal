@@ -1,6 +1,5 @@
-/* eslint-disable import/extensions */
-import pako from "pako/dist/pako.esm.mjs";
-/* eslint-enable import/extensions */
+import { unzlibSync, zlibSync } from "fflate";
+
 
 export const GameSaveSerializer = {
   serialize(save) {
@@ -40,7 +39,7 @@ export const GameSaveSerializer = {
   // confuse your saves with AD saves but can still import AD saves (this will
   // also require changing some other code slightly, particularly decode).
   startingString: {
-    savefile: "ModdedAntimatterDimensionsSavefileFormat",
+    savefile: "ADMultiversalSavefileFormat",
     vanillasavefile: "AntimatterDimensionsSavefileFormat",
     settings: "AntimatterDimensionsOptionsFormat",
     "automator script": "AntimatterDimensionsAutomatorScriptFormat",
@@ -75,7 +74,7 @@ export const GameSaveSerializer = {
     { encode: x => GameSaveSerializer.encoder.encode(x), decode: x => GameSaveSerializer.decoder.decode(x) },
     // This step is  where the compression actually happens. The pako library works with unsigned 8-bit arrays.
     // eslint-disable-next-line import/no-named-as-default-member
-    { encode: x => pako.deflate(x), decode: x => pako.inflate(x) },
+    { encode: x => zlibSync(x), decode: x => unzlibSync(x) },
     // This step converts from unsigned 8-bit arrays to strings with codepoints less than 256.
     // We need to do this outselves because GameSaveSerializer.decoder would give us unicode sometimes.
     {
