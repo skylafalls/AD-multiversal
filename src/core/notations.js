@@ -55,9 +55,12 @@ export const LNotation = (function() {
     extendedScientific: notation(N.ExtendedScientificNotation),
     stackedScientific: notation(N.StackedScientificNotation),
     semiStackedScientific: notation(N.SemiStackedScientificNotation),
-    entendedLogarithm: notation(N.ExtendedLogarithmNotation),
+    extendedLogarithm: notation(N.ExtendedLogarithmNotation),
     tetrational: notation(N.TetrationalNotation),
     trueTetrational: notation(N.TrueTetrationalNotation),
+    hyperE: notation(N.HyperENotation),
+    simpleExtendedScientific: notation(N.SimpleExtendedScientificNotation),
+    stackedMixedScientific: notation(N.StackedMixedScientificNotation)
   };
 }());
 
@@ -72,11 +75,13 @@ export const LNotations = {
   // Defined as a list here for exact order in options tab.
   all: [
     LNotation.extendedScientific,
+    LNotation.simpleExtendedScientific,
     LNotation.stackedScientific,
+    LNotation.stackedMixedScientific,
     LNotation.semiStackedScientific,
-    LNotation.entendedLogarithm,
+    LNotation.extendedLogarithm,
     LNotation.tetrational,
-    LNotation.trueTetrational
+    LNotation.trueTetrational,
   ],
   find: name => {
     const notation = LNotations.all.find(n => n.name === name);

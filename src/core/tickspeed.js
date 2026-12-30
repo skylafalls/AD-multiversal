@@ -222,6 +222,10 @@ export const FreeTickspeed = {
     if (Enslaved.has(ENSLAVED_UNLOCKS.FREE_TICKSPEED_SOFTCAP)) {
       softcap = softcap.add(1e5);
     }
+    softcap = softcap.plusEffectsOf(
+      BreakEternityUpgrade.tickspeedSoftcapIncrease,
+      BreakEternityUpgrade.dimBoostTickspeedSoftcapIncrease,
+    );
     return softcap;
   },
 

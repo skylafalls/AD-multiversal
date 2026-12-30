@@ -29,19 +29,39 @@ function giveMultiverseRewards() {
   );
 }
 
+export class MultiverseMilestoneState {
+  constructor(config) {
+    this.config = config;
+  }
+
+  get isReached() {
+    return Currency.multiverses.gte(this.config.resets);
+  }
+}
+export const MultiverseMilestone = mapGameDataToObject(
+  GameDatabase.multiversal.milestones,
+  config => new MultiverseMilestoneState(config));
+
 export const Multiverse = {
   get godParticleGain() {
     let base = Currency.antimatter.value.max(1).log10().div(9e15).pow(player.multiverse.resets.max(1).log2());
+    base = base.timesEffectOf(GodlyUpgrade(4));
     return base;
   },
 
   get remainsGain() {
     let base = Currency.realityShards.value.max(1).log10().div(Math.log10(Number.MAX_VALUE)).pow(player.multiverse.resets.max(1).log2());
+    base = base.timesEffectOf(GodlyUpgrade(4));
     return base;
+  },
+
+  canReset() {
+    return Pelle.isDoomed && player.antimatter.gte(DC.BIMAX);
   },
 
   // Called internally too, not just player-activated
   manualReset(forced = false) {
+    if (!(this.canReset() || !forced)) return;
     if (!forced) {
       giveMultiverseRewards();
     }
@@ -83,6 +103,7 @@ export const Multiverse = {
     // Modify beaten-game quantities before doing a carryover reset
     GlyphAppearanceHandler.unlockSet();
     this.resetResources();
+    this.restoreResources();
 
     EventHub.dispatch(GAME_EVENT.MULTIVERSE_RESET_AFTER);
 
@@ -96,6 +117,18 @@ export const Multiverse = {
       if (!PlayerProgress.endgameUnlocked()) {
         setTimeout(() => GameStorage.save(), 10000);
       }
+    }
+  },
+
+  // Some QoL upgrades may not succesfully apply or needs an additional function call.
+  // This function handles that.
+  restoreResources() {
+    if (MultiverseMilestone.keepRealities.isReached) {
+      applyRUPG10();
+    }
+    if (MultiverseMilestone.keepContinuum.isReached && !MultiverseMilestone.keepImaginaryUpgrades.isReached) {
+      player.reality.imaginaryUpgReqs |= (1 << ImaginaryUpgrade(15).bitindex) | (1 << ImaginaryUpgrade(20).bitindex);
+      player.reality.imaginaryUpgradeBits |= (1 << ImaginaryUpgrade(15).bitindex) | (1 << ImaginaryUpgrade(20).bitindex);
     }
   },
 
@@ -213,23 +246,25 @@ export const Multiverse = {
     V.spaceTheorems = 0;
 
     /// Stage 1.5: Nameless Ones'
+    if (!MultiverseMilestone.keepEnslaved.isReached) {
+      player.celestials.enslaved.stored = DC.D0;
+      player.celestials.enslaved.storedReal = DC.D0;
+      player.celestials.enslaved.unlocks = [];
+      player.celestials.enslaved.completed = false;
+      player.celestials.enslaved.tesseracts = DC.D0;
+      player.celestials.enslaved.hasSecretStudy = false;
+      player.celestials.enslaved.feltEternity = false;
+      player.celestials.enslaved.progressBits = 0;
+    }
     player.celestials.enslaved.isStoring = false;
-    player.celestials.enslaved.stored = DC.D0;
     player.celestials.enslaved.isStoringReal = false;
-    player.celestials.enslaved.storedReal = DC.D0;
     player.celestials.enslaved.autoStoreReal = false;
     player.celestials.enslaved.isAutoReleasing = false;
-    player.celestials.enslaved.unlocks = [];
     player.celestials.enslaved.run = false;
-    player.celestials.enslaved.completed = false;
-    player.celestials.enslaved.tesseracts = DC.D0;
-    player.celestials.enslaved.hasSecretStudy = false;
-    player.celestials.enslaved.feltEternity = false;
-    player.celestials.enslaved.progressBits = 0;
 
     /// Stage 1.6: Effarig
     player.celestials.effarig.relicShards = DC.D0;
-    player.celestials.effarig.unlockBits = 0;
+    if (!MultiverseMilestone.keepEffarigLayers.isReached) player.celestials.effarig.unlockBits = 0;
     player.celestials.effarig.run = false;
     player.celestials.effarig.glyphWeights.ep = 25;
     player.celestials.effarig.glyphWeights.repl = 25;
@@ -238,8 +273,10 @@ export const Multiverse = {
     player.celestials.effarig.autoAdjustGlyphWeights = false;
 
     /// Stage 1.7: Teresa
-    player.celestials.teresa.pouredAmount = 0;
-    player.celestials.teresa.unlockBits = 0;
+    if (!MultiverseMilestone.keepTeresaCanister.isReached) {
+      player.celestials.teresa.pouredAmount = 0;
+      player.celestials.teresa.unlockBits = 0;
+    }
     player.celestials.teresa.run = false;
     player.celestials.teresa.bestRunAM = DC.D1;
     player.celestials.teresa.bestAMSet = [];
@@ -249,7 +286,7 @@ export const Multiverse = {
 
     // Stage 2: Reality
     let protectedRows = 0;
-    Currency.realities.reset();
+    if (!MultiverseMilestone.keepRealities.isReached) Currency.realities.reset();
     player.partSimulatedReality = DC.D0;
     Currency.realityMachines.reset();
     player.reality.maxRM = DC.D0;
@@ -273,32 +310,36 @@ export const Multiverse = {
     player.reality.secondGaussian = 1e6;
     player.reality.musicSeed = Math.floor(Date.now() * Math.random() + 0xBCDDECCB);
     player.reality.musicSecondGaussian = 1e6;
-    player.reality.rebuyables = {
-      1: 0,
-      2: 0,
-      3: 0,
-      4: 0,
-      5: 0,
-    };
-    player.reality.upgradeBits = 0;
-    player.reality.upgReqs = 0;
-    player.reality.imaginaryUpgReqs = 0;
-    player.reality.imaginaryUpgradeBits = 0;
+    if (!MultiverseMilestone.keepRealityUpgrades.isReached) {
+      player.reality.rebuyables = {
+        1: DC.D0,
+        2: DC.D0,
+        3: DC.D0,
+        4: DC.D0,
+        5: DC.D0,
+      };
+      player.reality.upgradeBits = 0;
+      player.reality.upgReqs = 0;
+    }
+    if (!MultiverseMilestone.keepImaginaryUpgrades,isReached) {
+      player.reality.imaginaryUpgReqs = 0;
+      player.reality.imaginaryUpgradeBits = 0;
+    }
     player.reality.imaginaryRebuyables = {
-      1: 0,
-      2: 0,
-      3: 0,
-      4: 0,
-      5: 0,
-      6: 0,
-      7: 0,
-      8: 0,
-      9: 0,
-      10: 0,
+      1: DC.D0,
+      2: DC.D0,
+      3: DC.D0,
+      4: DC.D0,
+      5: DC.D0,
+      6: DC.D0,
+      7: DC.D0,
+      8: DC.D0,
+      9: DC.D0,
+      10: DC.D0,
     };
     player.reality.reqLock.reality = 0;
     player.reality.reqLock.imaginary = 0;
-    player.reality.perks = new Set();
+    if (!MultiverseMilestone.keepRealities.isReached) player.reality.perks = new Set();
     player.reality.respec = false;
     player.reality.showGlyphSacrifice = false;
     player.reality.showSidebarPanel = GLYPH_SIDEBAR_MODE.INVENTORY_MANAGEMENT;
@@ -358,7 +399,7 @@ export const Multiverse = {
     Currency.timeShards.reset();
     Currency.eternityPoints.reset();
     EternityUpgrade.epMult.reset();
-    Currency.eternities.reset();
+    if (!MultiverseMilestone.keepRealities.isReached) Currency.eternities.reset();
     player.eternityUpgrades.clear();
     player.totalTickGained = DC.D0;
     player.totalTickBought = DC.D0;
@@ -368,7 +409,7 @@ export const Multiverse = {
     player.eterc8repl = 40;
     fullResetTimeDimensions();
     resetTimeDimensions();
-    player.eternityChalls = {};
+    if (!MultiverseMilestone.keepECs,isReached) player.eternityChalls = {};
     player.challenge.eternity.current = 0;
     player.challenge.eternity.unlocked = 0;
     player.challenge.eternity.requirementBits = 0;
@@ -385,8 +426,8 @@ export const Multiverse = {
     resetInfinityRuns();
     Currency.infinities.reset();
     Currency.infinitiesBanked.reset();
-    player.partInfinityPoint = 0;
-    player.partInfinitied = 0;
+    player.partInfinityPoint = DC.D0;
+    player.partInfinitied = DC.D0;
     secondSoftReset(false);
     player.sacrificed = DC.D0;
     player.buyUntil10 = true;
@@ -398,6 +439,8 @@ export const Multiverse = {
     Currency.antimatter.reset();
 
     // Stage 5: Misc.
+    UniversalDimensions.resetAmount();
+    Currency.universeFragments.reset();
     resetChallengeStuff();
     Player.resetRequirements("multiverse");
     Lazy.invalidateAll();

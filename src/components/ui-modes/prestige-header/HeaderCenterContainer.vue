@@ -5,6 +5,7 @@ import RealityCurrencyHeader from "../../RealityCurrencyHeader";
 import HeaderTickspeedInfo from "../HeaderTickspeedInfo";
 
 import RealityButton from "./RealityButton";
+import HeaderMultiverseContainer from "./HeaderMultiverseContainer.vue";
 
 // This component contains antimatter and antimatter rate at the start of the game.
 // Everything but antimatter (and optionally antimatter gain) is removed once Reality is unlocked,
@@ -16,6 +17,7 @@ export default {
     RealityCurrencyHeader,
     RealityButton,
     ArmageddonButton,
+    HeaderMultiverseContainer,
   },
   data() {
     return {
@@ -24,11 +26,20 @@ export default {
       isDoomed: false,
       antimatter: new Decimal(0),
       antimatterPerSec: new Decimal(0),
+      antimatterPerSecBefore: new Decimal(0),
       godParticles: new Decimal(0),
       multiversalRemains: new Decimal(0),
       amGainDisplayType: "",
       showMultiverse: false,
+      amSoftcapStart: new Decimal(0),
+      eternityBroken: false,
     };
+  },
+  computed: {
+    amOverflowText() {
+      const effect = this.antimatterPerSecBefore.log10().div(this.antimatterPerSec.log10());
+      return effect.lt(5) ? `divided by ${format(this.antimatterPerSecBefore.div(this.antimatterPerSec), 2, 2)}` : `brought to the ${format(effect, 2, 2)}th root`;
+    },
   },
   methods: {
     update() {
@@ -40,9 +51,12 @@ export default {
       this.antimatter.copyFrom(Currency.antimatter);
       this.hasRealityButton = PlayerProgress.realityUnlocked() || TimeStudy.reality.isBought;
       this.antimatterPerSec.copyFrom(Currency.antimatter.productionPerSecond);
+      this.antimatterPerSecBefore.copyFrom(AntimatterDimension(1).productionBeforeSoftcaps);
       this.godParticles.copyFrom(Currency.godParticles);
       this.multiversalRemains.copyFrom(Currency.multiversalRemains);
       this.showMultiverse = PlayerProgress.multiverseUnlocked();
+      this.amSoftcapStart.copyFrom(GameCache.breakEternityADSoftcap.value);
+      this.eternityBroken = player.breakEternity.broken;
     },
   },
 };
@@ -53,17 +67,17 @@ export default {
     v-if="shouldDisplay"
     class="c-prestige-button-container"
   >
-    <div v-if="showMultiverse">
-      You have <span class="gp-text">{{ format(godParticles, 2, 2) }}</span> {{ pluralize("God Particle", godParticles) }}
-      and <span class="mv-text">{{ format(multiversalRemains, 2, 2) }}</span> Multiversal Remains.
-    </div>
     <div>
       You have <span class="c-game-header__antimatter">{{ format(antimatter, 2, 1) }}</span> antimatter.
-      <span v-if="amGainDisplayType === 'Compact'">(+{{ format(antimatterPerSec, 2) }}/sec)</span>
+      <span v-if="amGainDisplayType === 'Compact'">{{ formatGain(antimatter, antimatterPerSec, 2, 2) }}</span>
     </div>
     <div v-if="amGainDisplayType === 'Normal'">
-      You are getting {{ format(antimatterPerSec, 2) }} antimatter per second.
+      You are getting {{ formatGainFull(antimatter, antimatterPerSec, "antimatter", 2, 2) }}
     </div>
+    <div v-if="antimatter.gte(amSoftcapStart) && eternityBroken">
+      Your antimatter dimensions are overflowing the multiverse. After {{ format(amSoftcapStart, 2, 2) }}, your antimatter production is {{ amOverflowText }}!
+    </div>
+    <br>
     <div
       v-if="hasRealityButton"
       class="c-reality-container"
@@ -78,6 +92,9 @@ export default {
     <div v-else>
       <br>
       <HeaderTickspeedInfo />
+    </div>
+    <div v-if="showMultiverse">
+      <HeaderMultiverseContainer />
     </div>
   </div>
 </template>

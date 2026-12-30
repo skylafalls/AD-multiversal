@@ -625,8 +625,8 @@ export function finishProcessReality(realityProps) {
   player.records.thisInfinity.realTime = DC.D0;
   player.dimensionBoosts = DC.D0;
   player.galaxies = DC.D0;
-  player.partInfinityPoint = 0;
-  player.partInfinitied = 0;
+  player.partInfinityPoint = DC.D0;
+  player.partInfinitied = DC.D0;
   player.break = false;
   player.IPMultPurchases = DC.D0;
   Currency.infinityPower.reset();
@@ -644,7 +644,7 @@ export function finishProcessReality(realityProps) {
   player.records.bestEternity.realTime = DC.BEMAX;
   if (!PelleUpgrade.keepEternityUpgrades.canBeApplied) player.eternityUpgrades.clear();
   player.tickspeed.gained = DC.D0;
-  if (!PelleUpgrade.keepEternityChallenges.canBeApplied) player.eternityChalls = {};
+  if (!PelleUpgrade.keepEternityChallenges.canBeApplied || !MultiverseMilestone.keepECs,isReached) player.eternityChalls = {};
   player.reality.unlockedEC = 0;
   player.reality.lastAutoEC = DC.D0;
   player.challenge.eternity.current = 0;

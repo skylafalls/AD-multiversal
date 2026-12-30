@@ -14,11 +14,16 @@ export default {
       type: String,
       required: true
     },
-    amountText: {
-      type: String,
+    amount: {
+      type: Object,
       required: true
     },
-    rate: {
+    amountText: {
+      type: String,
+      required: false,
+      default: null,
+    },
+    production: {
       type: Object,
       required: true
     },
@@ -30,8 +35,8 @@ export default {
   },
   computed: {
     rateText() {
-      return this.rate.neq(0)
-        ? ` (+${format(this.rate, 2, 2)}%/s)`
+      return this.production.neq(0)
+        ? ` ${formatGain(this.amount, this.production, 2, 2)}`
         : "";
     },
     showPercentage() {
@@ -67,10 +72,10 @@ export default {
     </div>
     <div :class="adjustableTextClass()">
       <span class="c-dim-row__large">
-        {{ amountText }}
+        {{ amountText === null ? format(amount, 2) : amountText }}
       </span>
       <span
-        v-if="rate.neq(0) && showPercentage"
+        v-if="production.neq(0) && showPercentage"
         class="c-dim-row__small"
       >
         {{ rateText }}

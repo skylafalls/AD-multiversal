@@ -25,6 +25,10 @@ window.player = {
       cost: [DC.D1, DC.D5, DC.E2, DC.E3, DC.E2350, DC.E2650, DC.E3000, DC.E3350][tier],
       amount: DC.D0,
       bought: DC.D0
+    })),
+    universal: Array.range(0, 8).map(() => ({
+      amount: DC.D0,
+      bought: DC.D0
     }))
   },
   buyUntil10: true,
@@ -221,8 +225,8 @@ window.player = {
     ic2timer: 0,
     matter: DC.D1
   },
-  partInfinityPoint: 0,
-  partInfinitied: 0,
+  partInfinityPoint: DC.D0,
+  partInfinitied: DC.D0,
   break: false,
   secretUnlocks: {
     themes: new Set(),
@@ -809,10 +813,24 @@ window.player = {
       showBought: false,
     }
   },
+  breakEternity: {
+    broken: false,
+    upgrades: new Set(),
+    multiplierUpgrade: DC.D0,
+  },
   multiverse: {
     resets: DC.D0,
     godParticles: DC.D0,
     remains: DC.D0,
+    universeFragments: DC.D0,
+    remedialUpgrades: new Set(),
+    remedialUpgradeLocks: new Set(),
+    unlockedRemedialUpgrades: new Set(),
+    godlyUpgrades: new Set(),
+    godlyUpgradeLocks: new Set(),
+    unlockedGodlyUpgrades: new Set(),
+    godlyRebuyables: [null, DC.D0, DC.D0, DC.D0, DC.D0],
+    remedialRebuyables: [null, DC.D0, DC.D0, DC.D0, DC.D0]
   },
   isGameEnd: false,
   tabNotifications: new Set(),
@@ -986,6 +1004,7 @@ window.player = {
       singMilestone: true,
       pelle: true,
       speedrun: true,
+      multiversalUpgrade: true,
     },
     // 0 is top right, 1 is top left, 2 is bottom left, 3 is bottom right.
     notificationDisplay: 0,
@@ -1068,6 +1087,10 @@ export const Player = {
 
   get infinityLimit() {
     const challenge = NormalChallenge.current || InfinityChallenge.current;
+    const eternityBroken = player.breakEternity.broken;
+    if (eternityBroken && challenge === undefined) {
+      return DC.ENUMMAX;
+    }
     return challenge === undefined ? DC.BIMAX : challenge.goal;
   },
 

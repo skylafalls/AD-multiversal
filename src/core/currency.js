@@ -407,8 +407,14 @@ Currency.realityMachines = new class extends DecimalCurrency {
   }
 
   get hardcap() {
-    const base = this.baseHardcap;
-    return base.mul(this.hardcapMult);
+    let base = this.baseHardcap;
+    base = base.mul(this.hardcapMult);
+    base = base.timesEffectsOf(
+      RemedialUpgrade(4),
+      BreakEternityUpgrade.realityCapFromEternities,
+    );
+    base = base.powEffectsOf(GodlyUpgrade(2), RemedialUpgrade(6));
+    return base;
   }
 }();
 
@@ -426,7 +432,9 @@ Currency.imaginaryMachines = new class extends DecimalCurrency {
   }
 
   get capMults() {
-    return ImaginaryUpgrade(13).effectOrDefault(1);
+    let mult = new Decimal(ImaginaryUpgrade(13).effectOrDefault(1));
+    mult = mult.timesEffectOf(BreakEternityUpgrade.imaginaryCapFromTickspeed);
+    return mult;
   }
 
   get cap() {
@@ -434,7 +442,7 @@ Currency.imaginaryMachines = new class extends DecimalCurrency {
   }
 
   get isUnlocked() {
-    return Currency.realityMachines.value.gte(Currency.realityMachines.baseHardcap);
+    return Currency.realityMachines.value.gte(Currency.realityMachines.baseHardcap) || this.cap.gt(0);
   }
 
   get projCapBase() {
@@ -477,9 +485,15 @@ Currency.imaginaryMachines = new class extends DecimalCurrency {
 Currency.darkMatter = new class extends DecimalCurrency {
   get value() { return player.celestials.laitela.darkMatter; }
   set value(value) {
-    const capped = Decimal.min(value, Number.MAX_VALUE);
+    const capped = Decimal.min(value, this.hardcap);
     player.celestials.laitela.darkMatter = capped;
     player.celestials.laitela.maxDarkMatter = player.celestials.laitela.maxDarkMatter.max(capped);
+  }
+
+  get hardcap() {
+    let cap = new Decimal(Number.MAX_VALUE);
+    cap = cap.timesEffectOf(RemedialUpgrade(4));
+    return cap;
   }
 
   get max() { return player.celestials.laitela.maxDarkMatter; }
@@ -526,6 +540,16 @@ Currency.realityShards = new class extends DecimalCurrency {
 
   set value(value) {
     player.celestials.pelle.realityShards = value;
+  }
+}();
+
+Currency.multiverses = new class extends DecimalCurrency {
+  get value() {
+    return player.multiverse.resets;
+  }
+
+  set value(value) {
+    player.multiverse.resets = value;
   }
 }();
 

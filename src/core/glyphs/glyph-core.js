@@ -71,7 +71,7 @@ export const Glyphs = {
   },
   get activeSlotCount() {
     if (Pelle.isDoomed) return PelleRifts.vacuum.milestones[0].effectOrDefault(0);
-    return 3 + (Effects.sum(RealityUpgrade(9), RealityUpgrade(24))).toNumber();
+    return 3 + (Effects.sum(RealityUpgrade(9), RealityUpgrade(24), GodlyUpgrade(8))).toNumber();
   },
   get protectedSlots() {
     return 10 * player.reality.glyphs.protectedRows;
@@ -671,11 +671,21 @@ export const Glyphs = {
   get instabilityThreshold() {
     return DC.E3.plusEffectsOf(
       GlyphEffects.effarigglyph.primary,
-      ImaginaryUpgrade(7)
+      ImaginaryUpgrade(7),
+      RemedialUpgrade(3),
     );
   },
   get hyperInstabilityThreshold() {
     return this.instabilityThreshold.add(3000);
+  },
+  get thirdInstabilityThreshold() {
+    return new Decimal(1e5);
+  },
+  get fourthInstabilityThreshold() {
+    return new Decimal(3.5e5);
+  },
+  get fifthInstabilityThreshold() {
+    return new Decimal(1e6);
   },
   clearUndo() {
     player.reality.glyphs.undo = [];

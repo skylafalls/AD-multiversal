@@ -71,6 +71,10 @@ window.TimeSpan = class TimeSpan {
     this._ms = Decimal.fromDecimal(ms);
   }
 
+  get universes() {
+    return Decimal.floor(this.totalUniverses)
+  }
+
   /**
    * @returns {Decimal}
    */
@@ -116,6 +120,59 @@ window.TimeSpan = class TimeSpan {
   /**
    * @returns {Decimal}
    */
+  get microseconds() {
+    return Decimal.floor(this.totalMicroseconds.sub(this.totalMicroseconds.div(1e3).floor().times(1e3)));
+  }
+
+  /**
+   * @returns {Decimal}
+   */
+  get nanoseconds() {
+    return Decimal.floor(this.totalNanoseconds.sub(this.totalNanoseconds.div(1e3).floor().times(1e3)));
+  }
+
+  get picoseconds() {
+    return Decimal.floor(this.totalPicoseconds.sub(this.totalPicoseconds.div(1e3).floor().times(1e3)));
+  }
+
+  get femtoseconds() {
+    return Decimal.floor(this.totalFemtoseconds.sub(this.totalFemtoseconds.div(1e3).floor().times(1e3)));
+  }
+
+  get attoseconds() {
+    return Decimal.floor(this.totalAttoseconds.sub(this.totalAttoseconds.div(1e3).floor().times(1e3)));
+  }
+
+  get zeptoseconds() {
+    return Decimal.floor(this.totalZeptoseconds.sub(this.totalZeptoseconds.div(1e3).floor().times(1e3)));
+  }
+
+  get yoctoseconds() {
+    return Decimal.floor(this.totalYoctoseconds.sub(this.totalYoctoseconds.div(1e3).floor().times(1e3)));
+  }
+
+  get rontoseconds() {
+    return Decimal.floor(this.totalRontoseconds.sub(this.totalRontoseconds.div(1e3).floor().times(1e3)));
+  }
+
+  get quectoseconds() {
+    return Decimal.floor(this.totalQuectoseconds.sub(this.totalQuectoseconds.div(1e3).floor().times(1e3)));
+  }
+
+  /**
+   * @returns {Decimal}
+   */
+  get planckTimes() {
+    return Decimal.floor(this.totalPlanckTimes.sub(this.totalPlanckTimes.div(5.3912476e44).floor().times(5.3912476e44)));
+  }
+
+  get totalUniverses() {
+    return this._ms.div(31536e6 * 13.81e9);
+  }
+
+  /**
+   * @returns {Decimal}
+   */
   get totalYears() {
     return this._ms.div(31536e6);
   }
@@ -153,6 +210,73 @@ window.TimeSpan = class TimeSpan {
    */
   get totalMilliseconds() {
     return this._ms;
+  }
+
+  /**
+   * @returns {Decimal}
+   */
+  get totalMicroseconds() {
+    return this._ms.mul(1e3);
+  }
+
+  /**
+   * @returns {Decimal}
+   */
+  get totalNanoseconds() {
+    return this._ms.mul(1e6);
+  }
+
+  /**
+   * @returns {Decimal}
+   */
+  get totalPicoseconds() {
+    return this._ms.mul(1e9);
+  }
+
+  /**
+   * @returns {Decimal}
+   */
+  get totalFemtoseconds() {
+    return this._ms.mul(1e12);
+  }
+
+  /**
+   * @returns {Decimal}
+   */
+  get totalAttoseconds() {
+    return this._ms.mul(1e15);
+  }
+
+  /**
+   * @returns {Decimal}
+   */
+  get totalZeptoseconds() {
+    return this._ms.mul(1e18);
+  }
+
+  /**
+   * @returns {Decimal}
+   */
+  get totalYoctoseconds() {
+    return this._ms.mul(1e21);
+  }
+
+  /**
+   * @returns {Decimal}
+   */
+  get totalRontoseconds() {
+    return this._ms.mul(1e24);
+  }
+
+  /**
+   * @returns {Decimal}
+   */
+  get totalQuectoseconds() {
+    return this._ms.mul(1e27);
+  }
+
+  get totalPlanckTimes() {
+    return this._ms.mul(5.3912476e41);
   }
 
   /**
@@ -241,11 +365,40 @@ window.TimeSpan = class TimeSpan {
     if (format(0) === "END" && !bypassEND) return "END";
 
     const totalSeconds = this.totalSeconds;
-    if (totalSeconds.gt(5e-7) && totalSeconds.lt(1e-3)) {
-      // This conditional happens when when the time is less than 1 millisecond
-      // but big enough not to round to 0 with 3 decimal places (so showing decimal places
-      // won't just show 0 and waste space).
-      return `${format(totalSeconds.times(1000), 0, 3, bypassEND)} ms`;
+    if (totalSeconds.lt(5.3912476e-47) && totalSeconds.neq(0)) {
+      const tP = totalSeconds.mul(5.3912476e44);
+      if (Number.isFinite(tP.exponent)) return `${format(tP.mantissa, 0, 3)}e${format(tP.exponent)} tP`;
+      return `${tP.toString()} tP`;
+    }
+    if (totalSeconds.lt(1e-30)) {
+      return `${format(this.totalPlanckTimes, 2, 2, bypassEND)} tP`;
+    }
+    if (totalSeconds.lt(1e-27)) {
+      return `${format(this.totalQuectoseconds, 0, 1, bypassEND)} qs`;
+    }
+    if (totalSeconds.lt(1e-24)) {
+      return `${format(this.totalRontoseconds, 0, 1, bypassEND)} rs`;
+    }
+    if (totalSeconds.lt(1e-21)) {
+      return `${format(this.totalYoctoseconds, 0, 1, bypassEND)} ys`;
+    }
+    if (totalSeconds.lt(1e-18)) {
+      return `${format(this.totalZeptoseconds, 0, 1, bypassEND)} zs`;
+    }
+    if (totalSeconds.lt(1e-15)) {
+      return `${format(this.totalAttoseconds, 0, 1, bypassEND)} as`;
+    }
+    if (totalSeconds.lt(1e-12)) {
+      return `${format(this.totalFemtoseconds, 0, 1, bypassEND)} fs`;
+    }
+    if (totalSeconds.lt(1e-9)) {
+      return `${format(this.totalPicoseconds, 0, 1, bypassEND)} ps`;
+    }
+    if (totalSeconds.lt(1e-6)) {
+      return `${format(this.totalNanoseconds, 0, 1, bypassEND)} ns`;
+    }
+    if (totalSeconds.lt(1e-3)) {
+      return `${format(this.totalMicroseconds, 0, 1, bypassEND)} μs`;
     }
     if (totalSeconds.lt(1)) {
       // This catches all the cases when totalSeconds is less than 1 but not
@@ -254,7 +407,7 @@ window.TimeSpan = class TimeSpan {
       // (the most notable case of this kind is 0 itself).
       // (2) those greater than or equal to 1e-3, which will be formatted with default settings
       // (for most notations, rounding to the nearest integer number of milliseconds)
-      return `${format(totalSeconds.times(1000), 0, 0, bypassEND)} ms`;
+      return `${format(totalSeconds.times(1000), 0, 1, bypassEND)} ms`;
     }
     if (totalSeconds.lt(10)) {
       return `${format(totalSeconds, 0, 3, bypassEND)} seconds`;
@@ -278,7 +431,10 @@ window.TimeSpan = class TimeSpan {
     if (this.totalDays.lt(500)) {
       return `${isSpeedrun ? this.totalDays.toFixed(2) : format(this.totalDays, 0, 2, bypassEND)} days`;
     }
-    return `${isSpeedrun ? this.totalYears.toFixed(3) : format(this.totalYears, 3, 2, bypassEND)} years`;
+    if (this.totalYears.lt(13.81e9)) {
+      return `${isSpeedrun ? this.totalYears.toFixed(3) : format(this.totalYears, 3, 2, bypassEND)} years`;
+    }
+    return `${isSpeedrun ? this.totalUniverses.toFixed(3) : format(this.totalUniverses, 3, 2, bypassEND)} unis`;
 
     function formatHMS(value) {
       const s = value.toString();

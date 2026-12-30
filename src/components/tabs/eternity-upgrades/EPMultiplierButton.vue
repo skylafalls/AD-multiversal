@@ -57,6 +57,7 @@ export default {
       this.isAffordable = upgrade.isAffordable;
     },
     purchaseUpgrade() {
+      if (RemedialUpgrade(6).isLockingMechanics) RemedialUpgrade(6).tryShowWarningModal();
       if (RealityUpgrade(15).isLockingMechanics) RealityUpgrade(15).tryShowWarningModal();
       else this.upgrade.purchase();
     }

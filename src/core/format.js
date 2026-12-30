@@ -12,7 +12,7 @@ window.format = function format(value, places = 0, placesUnder1000 = 0, bypassEN
   // eslint-disable-next-line no-param-reassign
   if (!isDecimal(value)) value = new Decimal(value);
   if (value.lt("e9e15")) return Notations.current.format(value, places, placesUnder1000, 3);
-  return LNotations.current.formatLDecimal(value, places);
+  return LNotations.current.formatLDecimal(value, 3);
 };
 
 window.formatInt = function formatInt(value, bypassEND = false) {
@@ -274,3 +274,186 @@ window.makeEnumeration = function makeEnumeration(items) {
   const last = items[items.length - 1];
   return `${commaSeparated}, and ${last}`;
 };
+
+/**
+ * @typedef {object} GainFormatObject
+ * @property {Decimal} originalGain
+ * @property {Decimal} gain
+ * @property {"second" | "OoM" | "OoM^2" | "OoM^3" | "OoM^4" | "OoM^5" | "tetration"} gainLevel
+ */
+
+/**
+ * This is used in certain places of the game code where the paranthesis wrapping
+ * is undesirable, such as full AD generation.
+ * @param {Decimal} base
+ * @param {Decimal} gain
+ * @returns {GainFormatObject}
+ */
+window.formatGainUnformatted = function formatGainUnformatted(
+  base,
+  gain,
+) {
+  const next = base.plus(gain);
+  const sqrt10 = 3.1622776601683795;
+  let difference;
+  if (gain.eq(0)) {
+    return {
+      gain: new Decimal(0),
+      originalGain: new Decimal(0),
+      gainLevel: "second"
+    }
+  }
+
+  difference = next.plus(10).slog(10).sub(base.plus(10).slog(10));
+  if (difference.gte(10) || (difference.gte(sqrt10) && base.gte("10^^10"))) {
+    return {
+      gain: difference,
+      originalGain: gain,
+      gainLevel: "tetration"
+    }
+  }
+
+  difference = next.plus(1).log10().plus(1).log10().plus(1).log10().plus(1)
+    .log10()
+    .div(base.plus(1).log10().plus(1).log10().plus(1).log10().plus(1).log10())
+    .log10();
+  if (
+    difference.gte(10) || (difference.gte(sqrt10) && base.gte("eeee1e1000"))
+  ) {
+    return {
+      gain: difference.log10(),
+      originalGain: gain,
+      gainLevel: "OoM^5",
+    }
+  }
+
+  difference = next.plus(1).log10().plus(1).log10().plus(1).log10().div(
+    base.plus(1).log10().plus(1).log10().plus(1).log10(),
+  ).log10();
+  if (difference.gte(10) || (difference.gte(sqrt10) && base.gte("eee1e1000"))) {
+    return {
+      gain: difference.log10(),
+      originalGain: gain,
+      gainLevel: "OoM^4",
+    }
+  }
+
+  difference = next.plus(1).log10().plus(1).log10().div(
+    base.plus(1).log10().plus(1).log10(),
+  ).log10();
+  if (difference.gte(10) || (difference.gte(sqrt10) && base.gte("ee1e1000"))) {
+    return {
+      gain: difference.log10(),
+      originalGain: gain,
+      gainLevel: "OoM^3",
+    }
+  }
+
+  difference = next.plus(1).log10().div(base.plus(1).log10()).log10();
+  if (difference.gte(10) || (difference.gte(sqrt10) && base.gte("e1e1000"))) {
+    return {
+      gain: difference.log10(),
+      originalGain: gain,
+      gainLevel: "OoM^2",
+    }
+  }
+
+  difference = next.div(base);
+  if (difference.gte(10) || (difference.gte(sqrt10) && base.gte("1e1000"))) {
+    return {
+      gain: difference.log10(),
+      originalGain: gain,
+      gainLevel: "OoM",
+    }
+  }
+
+  return {
+    gain,
+    originalGain: gain,
+    gainLevel: "second",
+  };
+}
+
+/**
+ *
+ * @param {Decimal} base
+ * @param {Decimal} gain
+ * @param {number} [percision]
+ * @param {number} [precisionUnder1000]
+ */
+window.formatGain = function formatGain(
+  base,
+  gain,
+  precision = 0,
+  precisionUnder1000 = 0,
+) {
+  const calculatedGain = formatGainUnformatted(base, gain);
+  const gainText = format(calculatedGain.gain, precision, precisionUnder1000);
+  switch (calculatedGain.gainLevel) {
+    case "second": {
+      return `(+${gainText}/sec)`;
+    }
+    case "OoM": {
+      return `(+${gainText} OoM/sec)`;
+    }
+    case "OoM^2": {
+      return `(+${gainText} OoM^2/sec)`;
+    }
+    case "OoM^3": {
+      return `(+${gainText} OoM^3/sec)`;
+    }
+    case "OoM^4": {
+      return `(+${gainText} OoM^4/sec)`;
+    }
+    case "OoM^5": {
+      return `(+${gainText} OoM^5/sec)`;
+    }
+    case "tetration": {
+      return `(+${gainText} OoM^OoM/sec)`;
+    }
+  }
+}
+
+
+/**
+ * @param {Decimal} base
+ * @param {Decimal} gain
+ * @param {string} resourceName
+ * @param {number} [percision]
+ * @param {number} [precisionUnder1000]
+ * @returns {string}
+ */
+window.formatGainFull = function formatGainFull(
+  base,
+  gain,
+  resourceName,
+  precision = 0,
+  precisionUnder1000 = 0,
+) {
+  const calculatedGain = formatGainUnformatted(base, gain);
+  const gainText = format(calculatedGain.gain, precision, precisionUnder1000);
+
+  switch (calculatedGain.gainLevel) {
+    case "second": {
+      return `${gainText} ${resourceName} per second`;
+    }
+    case "OoM": {
+      return `${gainText} orders of magnitude of ${resourceName} per second`;
+    }
+    case "OoM^2": {
+      return `${gainText} orders of magnitude^2 of ${resourceName} per second`;
+    }
+    case "OoM^3": {
+      return `${gainText} orders of magnitude^3 of ${resourceName} per second`;
+    }
+    case "OoM^4": {
+      return `${gainText} orders of magnitude^4 of ${resourceName} per second`;
+    }
+    case "OoM^5": {
+      return `${gainText} orders of magnitude^5 of ${resourceName} per second`;
+    }
+    case "tetration": {
+      return `${gainText} power towers of ${resourceName} per second`;
+    }
+  }
+}

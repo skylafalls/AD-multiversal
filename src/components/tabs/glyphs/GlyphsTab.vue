@@ -34,6 +34,10 @@ export default {
       showInstability: false,
       instabilityThreshold: new Decimal(),
       hyperInstabilityThreshold: new Decimal(),
+      thirdInstabilityThreshold: new Decimal(),
+      fourthInstabilityThreshold: new Decimal(),
+      fifthInstabilityThreshold: new Decimal(),
+      bestGlyphLevel: new Decimal(),
       isInCelestialReality: false,
       canAmplify: false,
       glyphTextColors: true,
@@ -60,7 +64,11 @@ export default {
       this.resetRealityDisplayed = PlayerProgress.realityUnlocked();
       this.instabilityThreshold.copyFrom(Glyphs.instabilityThreshold);
       this.hyperInstabilityThreshold.copyFrom(Glyphs.hyperInstabilityThreshold);
+      this.thirdInstabilityThreshold.copyFrom(Glyphs.thirdInstabilityThreshold);
+      this.fourthInstabilityThreshold.copyFrom(Glyphs.fourthInstabilityThreshold);
+      this.fifthInstabilityThreshold.copyFrom(Glyphs.fifthInstabilityThreshold);
       this.showInstability = player.records.bestReality.glyphLevel.gt(this.instabilityThreshold.sub(200));
+      this.bestGlyphLevel.copyFrom(player.records.bestReality.glyphLevel)
       this.isInCelestialReality = isInCelestialReality();
       this.canAmplify = Enslaved.isUnlocked && !this.isInCelestialReality;
       this.autoRestartCelestialRuns = player.options.retryCelestial;
@@ -156,6 +164,15 @@ export default {
           Glyph levels higher than {{ formatInt(instabilityThreshold) }} are harder to reach.
           <br>
           This effect is even stronger above level {{ formatInt(hyperInstabilityThreshold) }}.
+          <p v-if="bestGlyphLevel.gte(thirdInstabilityThreshold)">
+            Above level {{ formatInt(thirdInstabilityThreshold) }}, your glyph levels becomes inhumanly difficult to increase.
+          </p>
+          <p v-if="bestGlyphLevel.gte(fourthInstabilityThreshold)">
+            Above level {{ formatInt(fourthInstabilityThreshold) }}, your glyph levels fall of a cliff.
+          </p>
+          <p v-if="bestGlyphLevel.gte(fifthInstabilityThreshold)">
+            Your glyph levels are spatially dilated after level {{ formatInt(fifthInstabilityThreshold) }}.
+          </p>
         </div>
         <SingleGlyphCustomzationPanel />
         <ExpandingControlBox

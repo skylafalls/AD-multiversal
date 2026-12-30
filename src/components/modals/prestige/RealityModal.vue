@@ -74,7 +74,7 @@ export default {
       return i18n("modal", "realityModalSimulateNoteA");
     },
     simNoteB() {
-      return i18n("modal", "realityModalSimulateNoteB", [[formatInt, simRealities.sub(1)]]);
+      return i18n("modal", "realityModalSimulateNoteB", [[formatInt, this.simRealities.sub(1)]]);
     },
     autoPurgeA() {
       return i18n("modal", "realityModalAutoPurgeA");

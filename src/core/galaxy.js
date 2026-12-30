@@ -2,7 +2,7 @@
 export const GALAXY_TYPE = {
   NORMAL: 0,
   DISTANT: 1,
-  REMOTE: 2
+  REMOTE: 2,
 };
 
 class GalaxyRequirement {
@@ -17,99 +17,81 @@ class GalaxyRequirement {
   }
 }
 
-export class Galaxy {
-  static get remoteStart() {
-    return Decimal.max(800, RealityUpgrade(21).effectOrDefault(0));
-  }
+export const Galaxy = {
+  get remoteStart() {
+    let start = Decimal.max(800, RealityUpgrade(21).effectOrDefault(0));
+    start = start.plusEffectOf(RemedialUpgrade(2));
+    return start;
+  },
 
-  static get requirement() {
+  get requirement() {
     return this.requirementAt(player.galaxies);
-  }
+  },
 
   /**
    * Figure out what galaxy number we can buy up to
    * @param {number} currency Either dim 8 or dim 6, depends on current challenge
    * @returns {number} Max number of galaxies (total)
    */
-  static buyableGalaxies(currency, minVal = player.galaxies) {
-    const alter = GlyphAlteration.isAdded("power") ? getSecondaryGlyphEffect("powerpow") : DC.D1;
-    const dis = Galaxy.costScalingStart;
+  buyableGalaxies(currency, currGal = player.galaxies) {
+    // This is copied from AD:Endgame (the formula hexavault used breaks after 1e6 galaxies)
+    const pow = GlyphAlteration.isAdded("power") ? getSecondaryGlyphEffect("powerpow") : 1;
+    const distantStart = Galaxy.costScalingStart;
     const scale = Galaxy.costMult;
     let base = Galaxy.baseCost.sub(Effects.sum(InfinityUpgrade.resetBoost));
     if (InfinityChallenge(5).isCompleted) base = base.sub(1);
-    // See https://discord.com/channels/351476683016241162/439241762603663370/1210707188964659230m
-    // Take the smallest of the two values
-    const minV = Galaxy.costScalingStart.min(Galaxy.remoteStart);
-    // Pre exponential/quadratic?
-    if (currency.lt(Galaxy.requirementAt(minV).amount)) {
-      return Decimal.max(currency.sub(base).div(scale).floor().add(1), minVal);
+
+    const firstScale = Decimal.min(Galaxy.costScalingStart, Galaxy.remoteStart);
+
+    if (currency.lt(Galaxy.requirementAt(firstScale).amount)) {
+      return Decimal.max(currency.sub(base).div(scale).floor().add(1), currGal);
     }
 
     if (currency.lt(Galaxy.requirementAt(Galaxy.remoteStart).amount)) {
-      // Quadratic equation https://discord.com/channels/351476683016241162/1131505261903880244/1261706311901511691
-      const a = DC.D1;
-      const b = scale.add(1).sub(dis.mul(2));
-      const c = base.add(dis.pow(2)).sub(dis).sub(scale).sub(currency.div(alter));
+      const a = new Decimal(1);
+      const b = new Decimal(scale).add(1).sub(distantStart.mul(2));
+      const c = base.add(new Decimal(distantStart.pow(2).sub(distantStart).sub(scale))).sub(currency.div(pow));
       const quad = decimalQuadraticSolution(a, b, c).floor();
-      return Decimal.max(quad, minVal);
+      return Decimal.max(quad, currGal);
     }
-    // eslint-disable-next-line multiline-comment-style
-    /*
-    // Might not be perfect but at this point who cares
-      - If we can buy more we will loop a bit at the end to go through till we cant
-    const delay = minV;
-    const remote = Galaxy.remoteStart;
-    const inc = Galaxy.costMult;
-    const start = Galaxy.baseCost;
-    const A = Decimal.ln(1.002);
-    const B = (inc.sub(delay.times(2)).add(3)).div(2);
-    const C = Decimal.ln(1.002).pow(2).times(Decimal.pow(1.002, inc.add(3).div(2).add(remote).sub(delay).sub(1)));
-    const D = Decimal.ln(1.002).pow(2).times(inc.pow(2).sub(inc.times(2).times(delay))
-      .add(inc.times(6)).sub(start.times(4).add(1))).div(4);
-    let mzz = C.times(currency);
 
-    const convFunc = m => m.sub(((Decimal.ln(m).pow(2).sub(D)).times(m).sub(C).times(C))
-      .div(Decimal.ln(m).pow(2).add(Decimal.ln(m).times(2)).sub(D)));
-    while (mzz.sub(convFunc(mzz)).abs().lte(0.05)) {
-      mzz = convFunc(mzz);
-    }
-    let pur = Decimal.ln(mzz).div(A).sub(B).floor();
-    let rep = 0;
-    while (Galaxy.requirementAt(pur).amount.gt(currency) || rep < 25) {
-      if (pur.sub(1).neq(pur)) {
-        pur = pur.sub(1);
-      } else {
-        pur.mag /= 1.001;
-        pur.normalize();
+    if (Galaxy.requirementAt(Galaxy.remoteStart).amount.lt(currency)) {
+      let estimate = new Decimal(Decimal.log(currency.div(Galaxy.requirementAt(Galaxy.remoteStart).amount), 1.002))
+        .add(Galaxy.remoteStart).floor();
+      if (Galaxy.requirementAt(estimate).amount.lte(currency) && Galaxy.requirementAt(estimate.add(1)).amount.gt(currency)) {
+        return Decimal.max(estimate.add(1), currGal);
       }
-      rep++;
+      let n = 0;
+      while (n < 20 && !(Galaxy.requirementAt(estimate).amount.lte(currency) && Galaxy.requirementAt(estimate.add(1)).amount.gt(currency))) {
+        estimate = estimate.add(new Decimal(Decimal.log(currency.div(Galaxy.requirementAt(estimate).amount), 1.002)));
+        n++;
+      }
+      let x = 0;
+      if (Galaxy.requirementAt(estimate).amount.lte(currency) && Galaxy.requirementAt(estimate.add(1)).amount.gt(currency)) return Decimal.max(estimate.add(1), currGal);
+      if (Galaxy.requirementAt(estimate.add(1)).amount.lte(currency)) {
+        while (x < 50) {
+          estimate = estimate.add(1);
+          x++;
+        }
+        return Decimal.max(estimate.add(1), currGal);
+      }
+      if (Galaxy.requirementAt(estimate).amount.gt(currency)) {
+        while (x < 50) {
+          estimate = estimate.sub(1);
+          x++;
+        }
+        return Decimal.max(estimate.add(1), currGal);
+      }
+      throw new Error("A finite value for Galaxy bulk was not found.");
     }
-    while (this.requirementAt(pur.add(1)).amount.lt(currency) && pur.add(1).neq(pur) || rep < 25) {
-      pur = pur.add(1);
-      rep++;
-    }
-    if (rep === 25) {
-      // eslint-disable-next-line max-len, no-console
-      console.log("Repetitions in remote calculations (line 55-80 of galaxy.js)
-        repeated far more than expected, logging.");
-    }
-    return Decimal.max(pur, player.galaxies);
-    */
 
-    if (Galaxy.requirementAt(Decimal.max(1e6, Galaxy.remoteStart)).amount.lt(currency)) {
-      return Decimal.log(currency.div(Galaxy.requirementAt(Decimal.max(1e6, Galaxy.remoteStart))), 1.002)
-        .add(Decimal.max(1e6, Galaxy.remoteStart)).floor().max(minVal);
-    }
-    // Ignore BBBS' warning, even though its theoretically quite dangerous
-    // We can do this because at most, 1e6 galaxies of dimension would be put into this
-    // So at most the output is 1e6, less than its 1e15 max, and for higher we use the above equation
     return new Decimal(bulkBuyBinarySearch(new Decimal(currency), {
-      costFunction: x => this.requirementAt(new Decimal(x)).amount,
+      costFunction: x => this.requirementAt(x).amount,
       cumulative: false,
-    }, 0, true).quantity).floor().add(1).max(minVal);
-  }
+    }, player.galaxies.toNumber())).floor().add(1).max(currGal);
+  },
 
-  static requirementAt(galaxies) {
+  requirementAt(galaxies) {
     // Beyond 1e6 (or further if remote is beyond that) the other effects are so small in changes that it doesn't matter
     // This does technically make it slightly weaker than vanilla, but its so minor you would rarely ever notice, and it
     // allows the inverse to be correct beyond 1e6 without using any really annoying math methods that i dont understand
@@ -135,53 +117,54 @@ export class Galaxy {
     amount = Decimal.floor(amount);
     const tier = Galaxy.requiredTier;
     return new GalaxyRequirement(tier, amount);
-  }
+  },
 
-  static get costMult() {
+  get costMult() {
     return new Decimal(Effects.min(NormalChallenge(10).isRunning ? 90 : 60, TimeStudy(42)));
-  }
+  },
 
-  static get baseCost() {
+  get baseCost() {
     return NormalChallenge(10).isRunning ? DC.D99 : DC.D80;
-  }
+  },
 
-  static get requiredTier() {
+  get requiredTier() {
     return NormalChallenge(10).isRunning ? 6 : 8;
-  }
+  },
 
-  static get canBeBought() {
+  get canBeBought() {
     if (EternityChallenge(6).isRunning && !Enslaved.isRunning) return false;
     if (NormalChallenge(8).isRunning || InfinityChallenge(7).isRunning) return false;
     if (player.records.thisInfinity.maxAM.gt(Player.infinityGoal) &&
        (!player.break || Player.isInAntimatterChallenge)) return false;
     return true;
-  }
+  },
 
-  static get lockText() {
+  get lockText() {
     if (this.canBeBought) return null;
     if (EternityChallenge(6).isRunning) return "Locked (Eternity Challenge 6)";
     if (InfinityChallenge(7).isRunning) return "Locked (Infinity Challenge 7)";
     if (InfinityChallenge(1).isRunning) return "Locked (Infinity Challenge 1)";
     if (NormalChallenge(8).isRunning) return "Locked (8th Antimatter Dimension Autobuyer Challenge)";
     return null;
-  }
+  },
 
-  static get costScalingStart() {
+  get costScalingStart() {
     if (EternityChallenge(5).isRunning) return DC.D0;
     return DC.E2.plusEffectsOf(
       TimeStudy(223),
       TimeStudy(224),
       TimeStudy(302),
       EternityChallenge(5).reward,
-      GlyphInfo.power.sacrifice
+      GlyphInfo.power.sacrifice,
+      RemedialUpgrade(2),
     );
-  }
+  },
 
-  static get type() {
+  get type() {
     return this.typeAt(player.galaxies);
-  }
+  },
 
-  static typeAt(galaxies) {
+  typeAt(galaxies) {
     if (galaxies.gte(Galaxy.remoteStart)) {
       return GALAXY_TYPE.REMOTE;
     }

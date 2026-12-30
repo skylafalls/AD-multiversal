@@ -230,7 +230,10 @@ export function gainedInfinities() {
     Ra.unlocks.continuousTTBoost.effects.infinity,
     GlyphEffects.infinityinfmult.primary,
   );
-  infGain = infGain.powEffectOf(SingularityMilestone.infinitiedPow);
+  infGain = infGain.powEffectsOf(
+    SingularityMilestone.infinitiedPow,
+    GodlyUpgrade(2),
+  );
   return infGain;
 }
 
@@ -310,6 +313,10 @@ export function getGameSpeedupFactor(effectsToConsider, blackHolesActiveOverride
     factor = factor.mul(1 - storedTimeWeight).add(storedTimeWeight);
   }
 
+  factor = factor.timesEffectOf(GodlyUpgrade(3));
+  factor = factor.mul(UniversalDimensions.fragmentEffect);
+  factor = factor.mul(PelleUpgrade.timeSpeedMult.effectValue);
+
   // These effects should always be active, but need to be disabled during offline black hole simulations because
   // otherwise it gets applied twice
   if (effects.includes(GAME_SPEED_EFFECT.NERFS)) {
@@ -319,13 +326,31 @@ export function getGameSpeedupFactor(effectsToConsider, blackHolesActiveOverride
       const nerfModifier = Time.thisRealityRealTime.totalMinutes.div(10).clampMax(1);
       factor = factor.pow(nerfModifier);
     }
+
+    factor = softcap({
+      baseResource: factor,
+      softcapPower: gameSpeedupSoftcapFactor().power,
+      softcapStart: gameSpeedupSoftcapFactor().start,
+      softcapType: SOFTCAP_MODES.DILATION,
+    });
   }
 
-  factor = factor.mul(PelleUpgrade.timeSpeedMult.effectValue);
-
-  factor = factor.mul(dev.speedUp);
+  if (!player.breakEternity.broken) {
+    factor = factor.min(Number.MAX_VALUE);
+  }
 
   return factor;
+}
+
+export function gameSpeedupSoftcapFactor() {
+  let start = DC.NUMMAX;
+
+  start = start.timesEffectOf(RemedialUpgrade(1));
+
+  return {
+    start,
+    power: 0.9,
+  };
 }
 
 export function getGameSpeedupForDisplay() {
@@ -358,6 +383,7 @@ export function getRealSpeedupFactor(effectsToConsider) {
   let factor = DC.D1;
 
   factor = factor.mul(ShopPurchase.realspeedMultiplier.currentMult);
+  factor = factor.mul(dev.speedUp);
 
   return factor;
 }
@@ -440,9 +466,11 @@ export function gameLoop(passedDiff, options = {}) {
     return;
   }
   const thisUpdate = Date.now();
-  const passDiff = passedDiff === undefined
-    ? Math.clamp(thisUpdate - player.lastUpdate, 1, 8.64e7) : passedDiff;
-    // This is really, really bad but we dont want 0 getting passed into every function on the fucking earth
+  // For some reason simulateTime() sometimes passes in a 0 deltatime, which results in the
+  // whole codebase exploding. I can't figure it out, so a reasonable solution for now is
+  // to just clamp it like how the normal deltatime calculation is clamped.
+  const passDiff = Math.clamp(passedDiff === undefined ? thisUpdate - player.lastUpdate : passedDiff, 1, 8.64e7);
+  // This is really, really bad but we dont want 0 getting passed into every function on the fucking earth
   let diff = new Decimal(passDiff);
   const trueDiff = passDiff === undefined
     ? Math.clamp(thisUpdate - player.lastUpdate, 1, 8.64e7)
@@ -575,6 +603,7 @@ export function gameLoop(passedDiff, options = {}) {
   EternityChallenge(12).tryFail();
   Achievements._power.invalidate();
 
+  UniversalDimensions.tick(realDiff);
   TimeDimensions.tick(diff);
   InfinityDimensions.tick(diff);
   AntimatterDimensions.tick(diff);
@@ -616,7 +645,8 @@ export function gameLoop(passedDiff, options = {}) {
   // dilation, but the TP gain function is also coded to behave differently if it's active
   const teresa1 = player.dilation.active && Ra.unlocks.autoTP.canBeApplied;
   const teresa25 = !isInCelestialReality() && Ra.unlocks.unlockDilationStartingTP.canBeApplied;
-  if ((teresa1 || teresa25) && !Pelle.isDoomed) rewardTP();
+  const godlyUpgrade5 = GodlyUpgrade(5).canBeApplied;
+  if (((teresa1 || teresa25) && !Pelle.isDoomed) || godlyUpgrade5) rewardTP();
 
   if (Enslaved.canTickHintTimer) {
     player.celestials.enslaved.hintUnlockProgress += Enslaved.isRunning ? realDiff.clampMax(1e10).toNumber()
@@ -719,7 +749,7 @@ function passivePrestigeGen() {
     }
     infGen = infGen.plus(player.partInfinitied);
     Currency.infinities.add(infGen.floor());
-    player.partInfinitied = infGen.minus(infGen.floor()).toNumber();
+    player.partInfinitied = infGen.minus(infGen.floor());
   }
 }
 
@@ -804,12 +834,21 @@ function laitelaBeatText(disabledDim) {
 
 // This gives IP/EP/RM from the respective upgrades that reward the prestige currencies continuously
 function applyAutoprestige(diff) {
+  // Avoid duplicating work that is done by TS 181
+  if (GodlyUpgrade(5).canBeApplied && !TimeStudy(181).canBeApplied) {
+    Currency.infinityPoints.add(Currency.infinityPoints.gain.times(Time.deltaTime));
+  }
+
   Currency.infinityPoints.add(TimeStudy(181).effectOrDefault(0));
 
   if (TeresaUnlocks.epGen.canBeApplied) {
     Currency.eternityPoints.add(player.records.thisEternity.bestEPmin.times(DC.D0_01)
       .times(getGameSpeedupFactor().times(diff.div(1000)))
       .timesEffectOf(Ra.unlocks.continuousTTBoost.effects.autoPrestige));
+  }
+
+  if (GodlyUpgrade(5).canBeApplied && !InfinityUpgrade.ipGen.isCharged) {
+    Currency.realityMachines.add(Currency.realityMachines.gain.times(Time.deltaTime));
   }
 
   if (InfinityUpgrade.ipGen.isCharged) {
@@ -819,8 +858,8 @@ function applyAutoprestige(diff) {
     Currency.realityMachines.add(addedRM);
   }
 
-  if (PelleRifts.chaos.milestones[2].canBeApplied) {
-    Currency.eternityPoints.add(Currency.eternityPoints.gain.times(DC.D0_1).times(diff.div(1000)));
+  if (PelleRifts.chaos.milestones[2].canBeApplied || GodlyUpgrade(5).canBeApplied) {
+    Currency.eternityPoints.add(Currency.eternityPoints.gain.times(GodlyUpgrade(5).canBeApplied ? DC.D1 : DC.D0_1).times(diff.div(1000)));
   }
 }
 
@@ -1085,7 +1124,7 @@ export function browserCheck() {
 
 export function init() {
   // eslint-disable-next-line no-console
-  console.log("🌌 Antimatter Dimensions: Reality Update 🌌");
+  console.log("🌌 Antimatter Dimensions: Multiversal 🌌");
   if (DEV) {
     // eslint-disable-next-line no-console
     console.log("👨‍💻 Development Mode 👩‍💻");

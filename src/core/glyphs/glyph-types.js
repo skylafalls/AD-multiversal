@@ -3,10 +3,17 @@ import { GameMechanicState } from "../game-mechanics/game-mechanic";
 
 class PelleGlyphEffectState extends GameMechanicState {
   get effectValue() {
-    if (handlePossibleFunction(this.config.requirement) !== false) return this.config.effect;
-    return this.config.combine(Glyphs.activeList.filter(g => g.type === this.id)
-      // TODO: strength should actually refer to Pelle.glyphStrength or something
-      .map(g => (isFunction(this.config.effect) ? this.config.effect(g.level, g.strength) : this.config.effect)));
+    if (handlePossibleFunction(this.config.requirement) !== false) {
+      return this.config.combine(Glyphs.activeList.filter(g => g.type === this.id)
+        // TODO: strength should actually refer to Pelle.glyphStrength or something
+        .map(g => (typeof this.config.effect === "function" ? this.config.effect(g.level, g.strength) : this.config.effect)));
+    }
+
+    return new Decimal(1);
+  }
+
+  get canBeApplied() {
+    return handlePossibleFunction(this.config.requirement);
   }
 
   get formattedEffect() {

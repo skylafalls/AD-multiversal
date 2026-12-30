@@ -214,4 +214,14 @@ export const tabNotifications = {
     // Always externally triggered
     condition: () => true,
   },
+  breakEternity: {
+    id: 17,
+    tabsToHighLight: [
+      {
+        parent: "eternity",
+        tab: "break"
+      }
+    ],
+    condition: () => RemedialUpgrade(8).canBeApplied,
+  },
 };

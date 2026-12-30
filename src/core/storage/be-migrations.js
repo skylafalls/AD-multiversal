@@ -306,4 +306,6 @@ export function beMigration(player) {
   player.requirementChecks.permanent.emojiGalaxies = D(player.requirementChecks.permanent.emojiGalaxies);
   player.tickspeed.gained = D(player.totalTickGained);
   player.tickspeed.bought = D(player.totalTickBought);
+  player.partInfinityPoint = D(player.partInfinityPoint);
+  player.partInfinitied = D(player.partInfinitied);
 }

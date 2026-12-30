@@ -83,7 +83,7 @@ export default {
     },
     showEternity() {
       return PlayerProgress.eternityUnlocked()
-        ? i18n("auto", "amReq", [format(antimatterCost)]).split("$")[1]
+        ? i18n("auto", "amReq", [format(this.antimatterCost)]).split("$")[1]
         : "";
     },
     isShowingStateInfo() {

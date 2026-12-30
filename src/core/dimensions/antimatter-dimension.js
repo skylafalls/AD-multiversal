@@ -3,7 +3,7 @@ import { DimensionState } from "./dimension";
 // Multiplier applied to all Antimatter Dimensions, regardless of tier. This is cached using a Lazy
 // and invalidated every update.
 export function antimatterDimensionCommonMultiplier() {
-  let multiplier = DC.D1;
+  let multiplier = DC.E1;
 
   multiplier = multiplier.times(Achievements.power);
 
@@ -158,7 +158,9 @@ function applyNDPowers(mult, tier) {
       InfinityUpgrade.thisInfinityTimeMult.chargedEffect,
       AlchemyResource.power,
       Achievement(183),
-      PelleRifts.paradox
+      PelleRifts.paradox,
+      GodlyUpgrade(1),
+      GodlyUpgrade(7),
     );
 
   multiplier = multiplier.pow(getAdjustedGlyphEffect("curseddimensions"));
@@ -168,7 +170,6 @@ function applyNDPowers(mult, tier) {
   if (PelleStrikes.infinity.hasStrike) {
     multiplier = multiplier.pow(0.5);
   }
-
 
   return multiplier;
 }
@@ -571,7 +572,7 @@ class AntimatterDimensionState extends DimensionState {
   }
 
   get cappedProductionInNormalChallenges() {
-    const postBI = true;
+    const postBI = player.breakEternity.broken;
     const postBreak = (player.break && !NormalChallenge.isRunning) ||
       InfinityChallenge.isRunning ||
       Enslaved.isRunning;
@@ -579,7 +580,7 @@ class AntimatterDimensionState extends DimensionState {
     return postBreak ? DC.BIMAX : DC.E315;
   }
 
-  get productionPerSecond() {
+  get productionBeforeSoftcaps() {
     const tier = this.tier;
     if (Laitela.isRunning && tier > Laitela.maxAllowedDimension) return DC.D0;
     let amount = this.totalAmount;
@@ -600,6 +601,19 @@ class AntimatterDimensionState extends DimensionState {
         const log10 = production.max(1).log10();
         production = Decimal.pow10(Decimal.pow(log10, getAdjustedGlyphEffect("effarigantimatter")));
       }
+    }
+    return production;
+  }
+
+  get productionPerSecond() {
+    let production = this.productionBeforeSoftcaps;
+    if (production.gte(GameCache.breakEternityADSoftcap.value)) {
+      production = softcapGradual(production, {
+        initialPower: 1,
+        scalingStrength: 0.25,
+        start: GameCache.breakEternityADSoftcap.value,
+        type: "polynomial"
+      });
     }
     production = production.min(this.cappedProductionInNormalChallenges);
     return production;

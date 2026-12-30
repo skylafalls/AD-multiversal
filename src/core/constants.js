@@ -188,6 +188,7 @@ window.DC = deepFreeze({
   E28000:               new Decimal("1e28000"),
   E30000:               new Decimal("1e30000"),
   E45000:               new Decimal("1e45000"),
+  E50000:               new Decimal("1e50000"),
   E54000:               new Decimal("1e54000"),
   E60000:               new Decimal("1e60000"),
   E100000:              new Decimal("1e100000"),
@@ -215,6 +216,7 @@ window.DC = deepFreeze({
   NUMSAFE:              new Decimal(Number.MAX_SAFE_INTEGER),
   NUMMAX:               new Decimal(Number.MAX_VALUE),
   BIMAX:                new Decimal("e9e15"),
+  ENUMMAX:              Decimal.pow10(Number.MAX_VALUE),
   BEMAX:                new Decimal("10^^9000000000000000")
 });
 

@@ -1,3 +1,4 @@
+import { breakEternityUpgrades } from "./break-eternity-upgrades";
 import { dilationUpgrades } from "./dilation-upgrades";
 import { eternityMilestones } from "./eternity-milestones";
 import { eternityUpgrades } from "./eternity-upgrades";
@@ -14,5 +15,6 @@ export const eternity = {
     ec: ecTimeStudies,
     normal: normalTimeStudies
   },
-  upgrades: eternityUpgrades
+  upgrades: eternityUpgrades,
+  breakUpgrades: breakEternityUpgrades,
 };

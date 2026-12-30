@@ -36,6 +36,17 @@ export default {
       const extra = this.extraTesseracts.gt(0) ? ` + ${format(this.extraTesseracts, 2, 2)}` : "";
       return `${formatInt(this.boughtTesseracts)}${extra}`;
     },
+    infinityPowerConversion() {
+      return i18n("inf", "IDconv", [`<span class="c-infinity-dim-description__accent">${formatPow(this.conversionRate, 2, 3)}</span>`]).split("$")[this.isEC9Running ? 1 : 0];
+    },
+    infinityPowerText() {
+      return i18n("inf", "IDIPo", [
+        `<span class="c-infinity-dim-description__accent">${format(this.infinityPower, 2, 1)}</span>`,
+        this.infinityPowerConversion,
+        `<span class="c-infinity-dim-description__accent">${formatX(this.dimMultiplier, 2, 1)}</span>`,
+        i18n("inf", "IDec9").split("$")[this.isEC9Running ? 1 : 0]
+      ]);
+    },
   },
   methods: {
     update() {
@@ -97,14 +108,8 @@ export default {
       </PrimaryButton>
     </div>
     <div>
-      <p>
-        {{ i18n("inf", "IDIPo" [
-          `<span class="c-infinity-dim-description__accent">${format(infinityPower, 2, 1)}</span>`,
-          i18n("inf", "IDconv", [`<span class="c-infinity-dim-description__accent">${formatPow(conversionRate, 2, 3)}</span>`]).split("$")[isEC9Running ? 1 : 0],
-          `<span class="c-infinity-dim-description__accent">${formatX(dimMultiplier, 2, 1)}</span>`,
-          i18n("inf", "IDec9").split("$")[isEC9Running ? 1 : 0]
-        ]) }}
-      </p>
+      <!-- eslint-disable-next-line vue/no-v-html -->
+      <p v-html="infinityPowerText" />
     </div>
     <div
       v-if="enslavedCompleted"

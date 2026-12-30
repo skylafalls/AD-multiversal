@@ -62,6 +62,30 @@ window.decimalDepressedCubicSolution = function decimalDepressedCubicSolution(b,
 };
 
 /**
+ * @param {Decimal|Number} logD Variable used as the base of lograithmic functions minus 1 (i.e. log1.5(10) logD = 1.5 - 1 = 0.5)
+ * @returns {Decimal}
+*/
+window.decimalInfinitesimalLogarithmSolution = function decimalInfinitesimalLogarithmSolution(logD) {
+  /**
+   * Use this function to determine how many times 1 + logD is multiplied onto itself to get to 10.
+   * We use 1e-9 as the crossoff point here as that is close to the inverse of the 32-bit floating integer limit of 2147483647
+   * and leaves us around 7 OoMs of precision to play with.
+   * If the Decimal cannot be accurately computed within 9 digits of the Decimal value, we revert to the approximation method.
+   * At this point, the remaining margin of error after the given value of 1/x * ln(10) + ln(10)/2 is so small that it can't even
+   * be handled by our JavaScript library, therefore we switch to the provided function.
+   * The function uses no rounding, so round the answer off as you see fit.
+   * We can eventually add an extra variable for how much currency you actually have, but I feel this is good for now.
+   */
+  if (new Decimal(logD).gte(1e-9)) {
+    return Decimal.log(10, new Decimal(logD).add(1));
+  }
+  const goldenLog = Math.log(10);
+  const errorMargin = 0.5 * goldenLog;
+  const inversedInput = DC.D1.div(logD);
+  return inversedInput.times(goldenLog).add(errorMargin);
+};
+
+/**
  * @typedef {Object} bulkBuyBinarySearch_result
  * @property {number} quantity amount purchased (relative)
  * @property {Decimal} purchasePrice amount that needs to be paid to get that
@@ -365,12 +389,24 @@ window.LinearMultiplierScaling = class LinearMultiplierScaling {
 window.getCostWithLinearCostScaling = function getCostWithLinearCostScaling(
   amountOfPurchases, costScalingStart, initialCost, costMult, costMultGrowth
 ) {
-  const preScalingPurchases = Math.max(0, Math.floor(Math.log(costScalingStart / initialCost) / Math.log(costMult)));
-  const preScalingCost = Math.ceil(Math.pow(costMult, Math.min(preScalingPurchases, amountOfPurchases)) * initialCost);
-  const scaling = new LinearMultiplierScaling(costMult, costMultGrowth);
-  const postScalingCost = Math.exp(scaling.logTotalMultiplierAfterPurchases(
-    Math.max(0, amountOfPurchases - preScalingPurchases)));
-  return preScalingCost * postScalingCost;
+  // Pass through all the variables, then convert back to number
+  return decimalGetCostWithLinearCostScaling(amountOfPurchases, costScalingStart, initialCost, costMult, costMultGrowth).toNumber();
+};
+
+function decimalGetCostWithLinearCostScaling(
+  amountOfPurchases, costScalingStart, initialCost, costMult, costMultGrowth
+) {
+  let decimalPurchaseCount = new Decimal(amountOfPurchases);
+  let decimalScalingStart = new Decimal(costScalingStart);
+  let decimalInitialCost = new Decimal(initialCost);
+  let decimalCostMult = new Decimal(costMult);
+  let decimalCostMultGrowth = new Decimal(costMultGrowth);
+  const preScalingPurchases = Decimal.max(0, Decimal.floor(Decimal.ln(decimalScalingStart.div(decimalInitialCost)).div(Decimal.ln(decimalCostMult))));
+  const preScalingCost = Decimal.ceil(Decimal.pow(decimalCostMult, Decimal.min(preScalingPurchases, decimalPurchaseCount)).times(decimalInitialCost));
+  const scaling = new LinearMultiplierScaling(decimalCostMult.toNumber(), decimalCostMultGrowth.toNumber());
+  const postScalingCost = Decimal.exp(scaling.logTotalMultiplierAfterPurchases(
+    Decimal.max(0, decimalPurchaseCount.sub(preScalingPurchases)).toNumber()));
+  return preScalingCost.times(postScalingCost);
 };
 
 // Using the same arguments as getCostWithLinearCostScaling() above, do a binary search for the first purchase with a
@@ -395,6 +431,55 @@ window.findFirstInfiniteCostPurchase = function findFirstInfiniteCostPurchase(
   }
   return lower;
 };
+window.findFirstInfiniteCostPurchaseDecimal = function findFirstInfiniteCostPurchaseDecimal(
+  costScalingStart, initialCost, costMult, costMultGrowth
+) {
+  let upper = 1;
+  while (decimalGetCostWithLinearCostScaling(upper,
+    costScalingStart, initialCost, costMult, costMultGrowth).lt(Number.MAX_VALUE)) {
+    upper *= 2;
+  }
+  let lower = upper / 2;
+  while (lower < upper) {
+    const mid = Math.floor((lower + upper) / 2);
+    const value = decimalGetCostWithLinearCostScaling(mid, costScalingStart, initialCost, costMult, costMultGrowth);
+    if (value.lt(Number.MAX_VALUE)) {
+      lower = mid + 1;
+    } else {
+      upper = mid;
+    }
+  }
+  return lower;
+};
+
+/**
+ * Generalized version of findFirstInfinityCodePurchase, used for non-linear cost scaling formulas
+ * @param {(value: Decimal) => Decimal} costFunction
+ * @returns {number} Amount of purchases required
+ */
+window.findFirstInfinitePurchase = function findFirstInfinitePurchase(costFunction) {
+  let upper = 1;
+  while (costFunction(upper).lt(Number.MAX_VALUE)) {
+    upper *= 2;
+    if (upper > Number.MAX_SAFE_INTEGER) {
+      console.warn("findFirstInfinitePurchase exceeded maximum safe integer, cost function probably scaled additively");
+      console.warn(new Error().stack);
+      return upper;
+    }
+  }
+  let lower = upper / 2;
+  while (lower < upper) {
+    const mid = Math.floor((lower + upper) / 2);
+    const value = costFunction(mid);
+    if (value.lt(Number.MAX_VALUE)) {
+      lower = mid + 1
+    } else {
+      upper = mid;
+    }
+  }
+
+  return lower;
+}
 
 /**
  * LinearCostScaling is a helper class for costs that scale linearly. If we
@@ -663,22 +748,77 @@ window.getHybridCostScaling = function getHybridCostScaling(
   amountOfPurchases, linCostScalingStart, linInitialCost, linCostMult, linCostMultGrowth,
   expInitialCost, expCostMult, expCostMultGrowth
 ) {
-  const normalCost = getCostWithLinearCostScaling(amountOfPurchases.toNumber(), linCostScalingStart.toNumber(),
-    linInitialCost.toNumber(), linCostMult.toNumber(), linCostMultGrowth.toNumber());
-  if (Number.isFinite(normalCost)) {
+  const normalCost = getCostWithLinearCostScaling(amountOfPurchases, linCostScalingStart,
+    linInitialCost, linCostMult, linCostMultGrowth);
+  if (Decimal.isFinite(normalCost)) {
     return new Decimal(normalCost);
   }
   // This code look like shite? Thats cause it is
   // eslint-disable-next-line max-len
-  const postInfinityAmount = amountOfPurchases.sub(findFirstInfiniteCostPurchase(linCostScalingStart.toNumber(),
-    linInitialCost.toNumber(), linCostMult.toNumber(), linCostMultGrowth.toNumber()));
+  const postInfinityAmount = amountOfPurchases.sub(findFirstInfiniteCostPurchaseDecimal(linCostScalingStart,
+    linInitialCost, linCostMult, linCostMultGrowth));
   const costScale = new ExponentialCostScaling({
-    baseCost: expInitialCost,
-    baseIncrease: expCostMult,
-    costScale: expCostMultGrowth,
+    baseCost: new Decimal(expInitialCost),
+    baseIncrease: new Decimal(expCostMult),
+    costScale: new Decimal(expCostMultGrowth),
     scalingCostThreshold: DC.NUMMAX
   });
   return costScale.calculateCost(postInfinityAmount);
+};
+
+/**
+ * The inverse of getHybridCostScaling().
+ * @param {Decimal} amountOfMoney
+ * @param {Decimal} linCostScalingStart
+ * @param {Decimal} linInitialCost
+ * @param {Decimal} linCostMult
+ * @param {Decimal} linCostMultGrowth
+ * @param {Decimal} expInitialCost
+ * @param {Decimal} expCostMult
+ * @param {Decimal} expCostMultGrowth
+ * @returns {Decimal}
+ */
+// Function written by Supersonic-Seven (thank u)
+window.getInverseHybridCostScaling = function getInverseHybridCostScaling(
+  amountOfMoney, linCostScalingStart, linInitialCost, linCostMult, linCostMultGrowth,
+  expInitialCost, expCostMult, expCostMultGrowth
+) {
+  if (amountOfMoney.lt(linInitialCost)) return DC.D0;
+  let estimation = DC.D0;
+  const firstPurchOverScale = Decimal.floor(Decimal.log10(Decimal.div(linCostScalingStart, linInitialCost)).div(Decimal.log10(linCostMult))).add(1);
+  const firstCostOverScale = Decimal.pow(linCostMult, firstPurchOverScale.sub(1)).times(linInitialCost);
+
+  if (amountOfMoney.lt(firstCostOverScale)) {
+    const pastStart = amountOfMoney.div(linInitialCost);
+      estimation = Decimal.floor(Decimal.log10(pastStart).div(Decimal.log10(linCostMult))).add(1);
+  }
+
+  if (amountOfMoney.gte(firstCostOverScale) && amountOfMoney.lt(DC.NUMMAX)) {
+      const afterScale = new LinearMultiplierScaling(new Decimal(linCostMult).toNumber(), new Decimal(linCostMultGrowth).toNumber()).purchasesForLogTotalMultiplier(
+      Decimal.ln(amountOfMoney.div(firstCostOverScale)).toNumber());
+      estimation = Decimal.floor(firstPurchOverScale.add(afterScale));
+  }
+
+  if (amountOfMoney.gte(DC.NUMMAX)) {
+    const purchasesAtInfinity = Decimal.floor(new LinearMultiplierScaling(new Decimal(linCostMult).toNumber(), new Decimal(linCostMultGrowth).toNumber()).purchasesForLogTotalMultiplier(
+      Decimal.ln(DC.NUMMAX.div(firstCostOverScale)).toNumber()) + firstPurchOverScale.toNumber());
+
+    if (amountOfMoney.lt(expInitialCost)) estimation = purchasesAtInfinity;
+    const logMoneyAfterInfinity = Decimal.log10(amountOfMoney).sub(Decimal.log10(expInitialCost));
+    const logScale = Decimal.log10(expCostMult);
+    const logScaleGrowth = Decimal.log10(expCostMultGrowth);
+
+    estimation = Decimal.floor(logScale.add(logScaleGrowth.div(2)).neg().add(Decimal.sqrt(Decimal.sqr(logScale.add(logScaleGrowth.div(2)))
+      .add(logScaleGrowth.times(logMoneyAfterInfinity).times(2)))).div(logScaleGrowth)).add(purchasesAtInfinity).add(1);
+  }
+
+  if (amountOfMoney.gte(getHybridCostScaling(estimation, linCostScalingStart, linInitialCost, linCostMult,
+    linCostMultGrowth, expInitialCost, expCostMult, expCostMultGrowth))) return estimation.add(1);
+
+  if (amountOfMoney.gte(getHybridCostScaling(estimation.sub(1), linCostScalingStart, linInitialCost, linCostMult,
+    linCostMultGrowth, expInitialCost, expCostMult, expCostMultGrowth))) return estimation;
+
+  return estimation.sub(1);
 };
 
 window.logFactorial = (function() {

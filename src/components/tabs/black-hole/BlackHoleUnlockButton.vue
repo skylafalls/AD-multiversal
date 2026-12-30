@@ -18,6 +18,10 @@ export default {
       this.canBeUnlocked = BlackHoles.canBeUnlocked;
     },
     unlock() {
+      if (GodlyUpgrade(6).isLockingMechanics) {
+        GodlyUpgrade(6).tryShowWarningModal(`unlock the black hole`);
+        return;
+      }
       BlackHoles.unlock();
       this.$emit("blackholeunlock");
     }

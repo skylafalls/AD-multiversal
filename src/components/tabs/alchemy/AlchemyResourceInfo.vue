@@ -81,7 +81,7 @@ export default {
       return i18n("celTabs", "alchemyTabNodeInfoRecentChange", [], true)[1];
     },
     currentGenText() {
-      return i18n("consts", "alchemyTabNodeInfoCappedCurrent", [this.resourceAmount, this.resourceCap], true)[this.capped ? 0 : 1];
+      return i18n("celTabs", "alchemyTabNodeInfoCappedCurrent", [this.resourceAmount, this.resourceCap], true)[this.capped ? 0 : 1];
     },
     baseResourceText() {
       return i18n("celTabs", "alchemyTabNodeInfoBaseResource");

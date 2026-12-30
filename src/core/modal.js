@@ -77,6 +77,7 @@ import S12GamesModal from "@/components/modals/secret-themes/S12GamesModal";
 import SwitchLangugeModal from "@/components/modals/switch-language/SwitchLangugeModal";
 
 import StdStoreModal from "@/components/modals/StdStoreModal";
+import BreakEternityModal from "@/components/modals/BreakEternityModal.vue";
 
 let nextModalID = 0;
 export class Modal {
@@ -262,6 +263,7 @@ Modal.singularityMilestones = new Modal(SingularityMilestonesModal);
 Modal.pelleEffects = new Modal(PelleEffectsModal);
 Modal.sacrifice = new Modal(SacrificeModal, 1, GAME_EVENT.DIMBOOST_AFTER);
 Modal.breakInfinity = new Modal(BreakInfinityModal, 1, GAME_EVENT.ETERNITY_RESET_AFTER);
+Modal.breakEternity = new Modal(BreakEternityModal, 1, GAME_EVENT.REALITY_RESET_AFTER);
 
 Modal.s12Games = new Modal(S12GamesModal);
 

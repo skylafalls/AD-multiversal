@@ -15,6 +15,11 @@ export default {
       type: Boolean,
       required: true,
     },
+    mechanicType: {
+      type: String,
+      required: false,
+      default: null,
+    },
     specialLockText: {
       type: String,
       required: false,
@@ -23,16 +28,22 @@ export default {
   },
   computed: {
     upgradeType() {
-      return i18n("modal", "upgradeLockModaliUrU").split("$")[this.isImaginary ? 0 : 1];
+      const array = i18n("modal", "upgradeLockModaliUrU").split("$");
+      if (this.mechanicType === "remedial") return array[3];
+      if (this.mechanicType === "godly") return array[2];
+      if (this.mechanicType === "reality") return array[1];
+      if (this.mechanicType === "imaginary") return array[0];
+      if (this.isImaginary) return array[0];
+      return array[1];
     },
     topLabel() {
       return i18n("modal", "upgradeLockModalTitle", [this.upgradeType]);
     },
     textA() {
-      return i18n("modal", "upgradeLockModalAreYouSure", [lockEvent, upgradeStr, upgrade.name], true)[0];
+      return i18n("modal", "upgradeLockModalAreYouSure", [this.lockEvent, this.upgradeType, this.upgrade.name], true)[0];
     },
     textB() {
-      return i18n("modal", "upgradeLockModalAreYouSure", [lockEvent, upgradeStr, upgrade.name], true)[1];
+      return i18n("modal", "upgradeLockModalAreYouSure", [this.lockEvent, this.upgradeType, this.upgrade.name], true)[1];
     },
     selectCancel() {
       return i18n("modal", "upgradeLockModalCancelNoEffect");

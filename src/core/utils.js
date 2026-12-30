@@ -13,3 +13,4 @@ import "./event-hub";
 
 export * from "../utility/index";
 export * from "./game-mechanics";
+export * from "./scaling"

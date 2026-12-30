@@ -96,7 +96,12 @@ export default {
       this.baseAmount.copyFrom(dimension.baseAmount);
       this.purchases.copyFrom(dimension.purchases);
       this.amount.copyFrom(dimension.amount);
-      this.rateOfChange.copyFrom(dimension.rateOfChange);
+      if (tier === 8) {
+        EternityChallenge(7).reward.applyEffect(v => this.rateOfChange = v.times(10));
+        if (EternityChallenge(7).isRunning) EternityChallenge(7).applyEffect(v => this.rateOfChange = v.times(10));
+      } else {
+        this.rateOfChange.copyFrom(InfinityDimension(tier + 1).productionPerGameSecond);
+      }
       this.isAutobuyerUnlocked = autobuyer.isUnlocked;
       this.cost.copyFrom(dimension.cost);
       this.isAvailableForPurchase = dimension.isAvailableForPurchase;
@@ -130,8 +135,8 @@ export default {
       :tier="tier"
       :name="name"
       :multiplier-text="formatX(multiplier, 2, 1)"
-      :amount-text="format(amount, 2)"
-      :rate="rateOfChange"
+      :amount="amount"
+      :production="rateOfChange"
     />
     <div class="l-dim-row-multi-button-container">
       <PrimaryButton

@@ -83,6 +83,12 @@ html {
   --color-reality-dark: #0a790c;
   --color-celestials: #5151ec;
   --color-multiverse: #9d00ff;
+  --color-multiverse--light: #e4b8ff;
+  --color-godly: #ff0;
+  --color-godly--dark: rgb(117, 117, 0);
+  --color-godly--light: rgb(255, 255, 195);
+  --color-remedial: #900000;
+  --color-remedial--light: #ff8888;
   --color-prestige--accent: white;
 
   --color-teresa--base: #5151ec;
@@ -762,7 +768,7 @@ button:focus {
 }
 
 .o-tab-btn--multiverse:hover {
-  background: var(--color-multiverse);
+  background: linear-gradient(to bottom, #f00, #60f);
 }
 
 /* #endregion tab buttons */
@@ -2053,6 +2059,36 @@ br {
   cursor: default;
 }
 
+.o-multiverse-button {
+  width: 25rem;
+  font-weight: bold;
+  color: var(--color-multiverse);
+  background-color: var(--color-prestige--accent);
+  border-color: var(--color-multiverse);
+}
+
+.o-multiverse-button:hover {
+  color: black;
+  background-color: var(--color-multiverse);
+}
+
+.o-multiverse-button span {
+  transition-duration: 0.2s;
+}
+
+.o-multiverse-button:hover span {
+  color: black;
+}
+
+.t-metro .o-multiverse-button {
+  box-shadow: 0.1rem 0.1rem 0.1rem 0 #9e9e9e;
+}
+
+.o-multiverse-button--unavailable {
+  opacity: 0.5;
+  cursor: default;
+}
+
 /* #region Eternity */
 
 .o-eternity-button {
@@ -2683,7 +2719,7 @@ br {
 
 /* #region l-time-dim-tab */
 
-.l-time-dim-tab {
+.l-time-dim-tab, .l-uni-dim-tab {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -4906,6 +4942,41 @@ properly on certain themes. */
 .l-eternity-milestone {
   display: flex;
   flex-direction: column;
+}
+
+.l-multiverse-milestone {
+  display: flex;
+  flex-direction: column;
+}
+
+.o-multiverse-milestone__goal {
+  text-align: left;
+  font-size: 1.5rem;
+}
+
+.o-multiverse-milestone__reward {
+  width: 25rem;
+  height: 8rem;
+  font-family: Typewriter, serif;
+  font-size: 1.2rem;
+  font-weight: bold;
+  color: black;
+  border: 0.1rem solid var(--color-multiverse);
+  border-radius: var(--var-border-radius, 0.4rem);
+  transition-duration: 0.2s;
+}
+
+.o-multiverse-milestone__reward--locked {
+  background-color: dimgrey;
+}
+
+.o-multiverse-milestone__reward--reached {
+  background-color: var(--color-multiverse);
+  border-color: black;
+}
+
+.o-multiverse-milestone__reward--small-font {
+  font-size: 1.1rem;
 }
 
 /* #endregion Eternity Milestones */
@@ -8638,6 +8709,223 @@ kbd {
 }
 
 .c-reality-upgrade-btn--locked:hover {
+  background-color: #802222;
+}
+
+.l-multiverse-upgrade-grid {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  align-items: center;
+  margin-top: 1.2rem;
+}
+
+.l-multiverse-upgrade-grid__row {
+  display: flex;
+  flex-direction: row;
+}
+
+.l-multiverse-upgrade-btn {
+  display: flex;
+  flex-direction: column;
+  width: 20.5rem;
+  height: 10rem;
+  position: relative;
+  justify-content: center;
+  align-items: center;
+  margin: 1.2rem;
+  padding: 0 0.5rem;
+}
+
+.c-godly-upgrade-btn {
+  text-align: center;
+  font-family: Typewriter, serif;
+  font-size: 1rem;
+  color: var(--color-godly);
+  background-color: var(--color-background);
+  border: var(--var-border-width, 0.2rem) solid var(--color-godly);
+  border-radius: var(--var-border-radius, 0.5rem);
+  transition-duration: 0.15s;
+  cursor: pointer;
+}
+
+.s-base--dark .c-godly-upgrade-btn {
+  color: var(--color-godly--light);
+}
+
+.c-godly-upgrade-btn__requirement {
+  font-weight: bold;
+}
+
+.c-godly-upgrade-btn:hover {
+  color: white;
+  background-color: var(--color-godly--light);
+}
+
+.c-godly-upgrade-btn--unavailable {
+  color: var(--color-godly--light);
+  background-color: var(--color-glyph-undo-disabled);
+  cursor: default;
+}
+
+.c-godly-upgrade-btn--unavailable:hover {
+  color: var(--color-godly--light);
+  background-color: var(--color-glyph-undo-disabled);
+}
+
+.c-godly-upgrade-btn--useless {
+  background-color: var(--color-pelle--base);
+  border-color: #4a110b;
+  filter: grayscale(50%);
+  cursor: default;
+}
+
+.c-godly-upgrade-btn--useless:hover {
+  color: var(--color-godly--light);
+  background-color: var(--color-pelle--base);
+  filter: grayscale(50%);
+}
+
+.c-godly-upgrade-btn--bought {
+  color: var(--color-godly--dark);
+  background-color: var(--color-godly);
+  border-color: #094e0b;
+  cursor: default;
+}
+
+.c-godly-upgrade-btn--bought:hover {
+  color: var(--color-godly--dark);
+  background-color: var(--color-godly);
+}
+
+.c-godly-upgrade-btn--possible {
+  color: black !important;
+  background:
+    repeating-linear-gradient(
+      -45deg,
+      #A2A229,
+      #A2A229 3rem,
+      #919122 3rem,
+      #919122 6rem
+    );
+  cursor: default;
+}
+
+.c-godly-upgrade-btn--possible:hover {
+  /* This is actually a solid color, but it flickers on hover if we don't make it a linear-gradient */
+  background: linear-gradient(0deg, #919122, #919122);
+}
+
+.c-godly-upgrade-btn--locked {
+  color: white !important;
+  background: #952020;
+  background-image:
+    linear-gradient(45deg, #802222 25%, transparent 25%),
+    linear-gradient(135deg, #802222 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #802222 75%),
+    linear-gradient(135deg, transparent 75%, #802222 75%);
+  background-position: 0 0, 2rem 0, 2rem -2rem, 0 2rem;
+  background-size: 4rem 4rem;
+  cursor: default;
+}
+
+.c-godly-upgrade-btn--locked:hover {
+  background-color: #802222;
+}
+
+.c-remedial-upgrade-btn {
+  text-align: center;
+  font-family: Typewriter, serif;
+  font-size: 1rem;
+  color: var(--color-remedial);
+  background-color: var(--color-background);
+  border: var(--var-border-width, 0.2rem) solid var(--color-remedial);
+  border-radius: var(--var-border-radius, 0.5rem);
+  transition-duration: 0.15s;
+  cursor: pointer;
+}
+
+.s-base--dark .c-remedial-upgrade-btn {
+  color: var(--color-remedial-light);
+}
+
+.c-remedial-upgrade-btn__requirement {
+  font-weight: bold;
+}
+
+.c-remedial-upgrade-btn:hover {
+  color: black;
+  background-color: var(--color-remedial-light);
+}
+
+.c-remedial-upgrade-btn--unavailable {
+  color: var(--color-remedial-light);
+  background-color: var(--color-glyph-undo-disabled);
+  cursor: default;
+}
+
+.c-remedial-upgrade-btn--unavailable:hover {
+  color: var(--color-remedial-light);
+  background-color: var(--color-glyph-undo-disabled);
+}
+
+.c-remedial-upgrade-btn--useless {
+  background-color: var(--color-pelle--base);
+  border-color: #4a110b;
+  filter: grayscale(50%);
+  cursor: default;
+}
+
+.c-remedial-upgrade-btn--useless:hover {
+  color: var(--color-remedial-light);
+  background-color: var(--color-pelle--base);
+  filter: grayscale(50%);
+}
+
+.c-remedial-upgrade-btn--bought {
+  color: var(--color-remedial-light);
+  background-color: var(--color-remedial);
+  border-color: #094e0b;
+  cursor: default;
+}
+
+.c-remedial-upgrade-btn--bought:hover {
+  color: var(--color-remedial-light);
+  background-color: var(--color-remedial);
+}
+
+.c-remedial-upgrade-btn--possible {
+  color: black !important;
+  background:
+    repeating-linear-gradient(
+      -45deg,
+      #A2A229,
+      #A2A229 3rem,
+      #919122 3rem,
+      #919122 6rem
+    );
+  cursor: default;
+}
+
+.c-remedial-upgrade-btn--possible:hover {
+  /* This is actually a solid color, but it flickers on hover if we don't make it a linear-gradient */
+  background: linear-gradient(0deg, #919122, #919122);
+}
+
+.c-remedial-upgrade-btn--locked {
+  color: white !important;
+  background: #952020;
+  background-image:
+    linear-gradient(45deg, #802222 25%, transparent 25%),
+    linear-gradient(135deg, #802222 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #802222 75%),
+    linear-gradient(135deg, transparent 75%, #802222 75%);
+  background-position: 0 0, 2rem 0, 2rem -2rem, 0 2rem;
+  background-size: 4rem 4rem;
+  cursor: default;
+}
+
+.c-remedial-upgrade-btn--locked:hover {
   background-color: #802222;
 }
 

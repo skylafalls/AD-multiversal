@@ -55,6 +55,8 @@ Vue.mixin({
     formatX,
     formatPow,
     formatPostBreak,
+    formatGain,
+    formatGainFull,
     pluralize,
     quantify,
     quantifyInt,

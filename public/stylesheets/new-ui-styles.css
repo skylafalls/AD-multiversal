@@ -12,6 +12,7 @@
   --color-antimatter--bg: #df50504d;
   --color-infinity--bg: #b67f334d;
   --color-eternity--bg: #b341e04d;
+  --color-multiverse--bg: #650084;
 }
 
 :root .t-s12 {
@@ -690,6 +691,10 @@ body.t-s12 {
   background-color: var(--color-eternity--bg);
 }
 
+.l-dimension-row-uni-dim:nth-child(even) {
+  background-color: var(--color-multiverse--bg);
+}
+
 .c-infinity-dim-description__accent {
   color: var(--color-infinity);
 }
@@ -872,6 +877,14 @@ body.t-s12 {
 
 .c-game-header__ep-amount {
   color: var(--color-eternity);
+}
+
+.c-game-header__gp-amount {
+  color: var(--color-godly);
+}
+
+.c-game-header__mr-amount {
+  color: var(--color-pelle--base);
 }
 
 .t-normal .c-game-header__antimatter,

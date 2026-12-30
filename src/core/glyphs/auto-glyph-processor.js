@@ -334,6 +334,24 @@ export function getGlyphLevelInputs() {
   };
   scaledLevel = instabilitySoftcap(scaledLevel, staticFactors.instability, new Decimal(500));
   scaledLevel = instabilitySoftcap(scaledLevel, staticFactors.hyperInstability, new Decimal(400));
+  scaledLevel = softcap({
+    baseResource: scaledLevel,
+    softcapStart: staticFactors.thirdInstability,
+    softcapPower: 0.5,
+    softcapType: SOFTCAP_MODES.POLYNOMIAL,
+  });
+  scaledLevel = softcap({
+    baseResource: scaledLevel,
+    softcapStart: staticFactors.fourthInstability,
+    softcapPower: 0.1,
+    softcapType: SOFTCAP_MODES.POLYNOMIAL,
+  });
+  scaledLevel = softcap({
+    baseResource: scaledLevel,
+    softcapStart: staticFactors.fifthInstability,
+    softcapPower: 0.75,
+    softcapType: SOFTCAP_MODES.DILATION,
+  });
 
   const scalePenalty = scaledLevel.gt(0) ? baseLevel.div(scaledLevel) : DC.D1;
   const incAfterInstability = staticFactors.achievements.add(staticFactors.realityUpgrades);
@@ -369,6 +387,9 @@ export function staticGlyphWeights() {
     perkShop,
     instability,
     hyperInstability,
+    thirdInstability: Glyphs.thirdInstabilityThreshold,
+    fourthInstability: Glyphs.fourthInstabilityThreshold,
+    fifthInstability: Glyphs.fifthInstabilityThreshold,
     realityUpgrades,
     achievements
   };

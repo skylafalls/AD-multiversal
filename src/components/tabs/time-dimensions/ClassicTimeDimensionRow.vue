@@ -92,7 +92,7 @@ export default {
       this.amount.copyFrom(dimension.amount);
       this.bought.copyFrom(dimension.bought);
       if (tier < 8) {
-        this.rateOfChange.copyFrom(dimension.rateOfChange);
+        this.rateOfChange.copyFrom(TimeDimension(tier + 1).productionPerSecond);
       }
       this.cost.copyFrom(dimension.cost);
       this.isAvailableForPurchase = dimension.isAvailableForPurchase;
@@ -131,8 +131,8 @@ export default {
       :tier="tier"
       :name="name"
       :multiplier-text="formatX(multiplier, 2, 1)"
-      :amount-text="format(amount, 2)"
-      :rate="rateOfChange"
+      :amount="amount"
+      :production="rateOfChange"
     />
     <div class="l-dim-row-multi-button-container">
       <PrimaryButton

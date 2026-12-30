@@ -145,8 +145,9 @@ export default {
     // All the values are internally Decimals and technically allowed to go above Infinity. This is a special case
     // however; it looks better in-game if we just format it as Infinity instead, as the resource used for these costs
     // is itself hardcapped at e308 and we specifically want to format here (and nowhere else) as Infinity.
+    // No it's not hardcapped anymore
     formatDMCost(cost) {
-      return cost.gt(Number.MAX_VALUE) ? Notations.current.infinite : format(cost, 2);
+      return format(cost, 2);
     },
     dimensionProduction(tier) {
       if (tier === 4) return SingularityMilestone.dim4Generation.effectOrDefault(new Decimal(0));

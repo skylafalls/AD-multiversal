@@ -175,6 +175,8 @@ class InfinityDimensionState extends DimensionState {
       mult = mult.pow(0.5);
     }
 
+    mult = mult.powEffectOf(GodlyUpgrade(1));
+
     return mult;
   }
 

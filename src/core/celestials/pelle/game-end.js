@@ -15,6 +15,10 @@ export const END_STATE_MARKERS = {
 };
 
 export const GameEnd = {
+  get disableEndState() {
+    return PlayerProgress.multiverseUnlocked();
+  },
+
   get endState() {
     if (this.removeAdditionalEnd || player.bypassEnd) return this.additionalEnd;
     return Math.max(player.celestials.pelle.records.totalAntimatter.add(1).log10().add(1).log10().sub(8.7)
@@ -44,7 +48,7 @@ export const GameEnd = {
       }
     }
     if (!this.removeAdditionalEnd && this.endState >= END_STATE_MARKERS.GAME_END &&
-        ui.$viewModel.modal.progressBar === undefined) {
+        ui.$viewModel.modal.progressBar === undefined && !this.disableEndState) {
       player.isGameEnd = true;
       this.additionalEnd += Math.min(diff / 1000 / 20, 0.1);
     }

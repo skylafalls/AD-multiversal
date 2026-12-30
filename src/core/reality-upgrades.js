@@ -118,6 +118,32 @@ class RebuyableRealityUpgradeState extends RebuyableMechanicState {
   set boughtAmount(value) {
     player.reality.rebuyables[this.id] = value;
   }
+
+
+  bulkPurchase() {
+    if (!this.isAffordable) return false;
+    this.boughtAmount = this.boughtAmount.add(getInverseHybridCostScaling(
+      Currency.realityMachines.value,
+      1e30,
+      this.config.initialCost,
+      this.config.costMult,
+      this.config.costMult.div(10),
+      DC.E309,
+      1e3,
+      this.config.initialCost.mul(this.config.costMult),
+    ).sub(player.reality.rebuyables[this.id]));
+    Currency.realityMachines.subtract(getHybridCostScaling(
+      player.reality.rebuyables[this.id].sub(1),
+      1e30,
+      this.config.initialCost,
+      this.config.costMult,
+      this.config.costMult.div(10),
+      DC.E309,
+      1e3,
+      this.config.initialCost.mul(this.config.costMult),
+    ));
+    return true;
+  }
 }
 
 RealityUpgradeState.index = mapGameData(

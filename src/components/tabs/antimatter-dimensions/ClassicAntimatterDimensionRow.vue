@@ -1,6 +1,6 @@
 <script>
-import GenericDimensionRowText from "@/components/GenericDimensionRowText";
-import PrimaryButton from "@/components/PrimaryButton";
+import GenericDimensionRowText from "@/components/GenericDimensionRowText.vue";
+import PrimaryButton from "@/components/PrimaryButton.vue";
 
 export default {
   name: "ClassicAntimatterDimensionRow",
@@ -107,7 +107,7 @@ export default {
       this.singleCost.copyFrom(dimension.cost);
       this.until10Cost.copyFrom(dimension.costUntil10);
       if (tier < 8) {
-        this.rateOfChange.copyFrom(dimension.rateOfChange);
+        this.rateOfChange.copyFrom(AntimatterDimension(tier + 1).productionPerSecond.div(10));
       }
       this.isAffordable = dimension.isAffordable;
       this.isAffordableUntil10 = dimension.isAffordableUntil10;
@@ -154,8 +154,9 @@ export default {
       :tier="tier"
       :name="name"
       :multiplier-text="formatX(multiplier, 2, 2)"
+      :amount="amount"
       :amount-text="amountText"
-      :rate="rateOfChange"
+      :production="rateOfChange"
     />
     <div class="l-dim-row-multi-button-container">
       <PrimaryButton

@@ -104,9 +104,10 @@ export class DarkMatterDimensionState extends DimensionState {
   }
 
   get intervalAfterAscension() {
-    const purchases = this.costScaleInterval.getMaxBought(this.data.intervalUpgrades, Currency.darkMatter.value, DC.D1);
-    return Decimal.clampMin(this.intervalPurchaseCap, this.rawInterval.mul(Decimal.pow(INTERVAL_PER_UPGRADE, purchases))
-      .mul(SingularityMilestone.ascensionIntervalScaling.effectOrDefault(1200)));
+    const purchases = Decimal.affordGeometricSeries(Currency.darkMatter.value, this.rawIntervalCost,
+      this.intervalCostIncrease, 0);
+    return Decimal.max(SingularityMilestone.ascensionIntervalScaling.effectOrDefault(new Decimal(1200))
+      .times(this.rawInterval.times(Decimal.pow(INTERVAL_PER_UPGRADE, purchases))), this.intervalPurchaseCap);
   }
 
   get adjustedStartingCost() {
@@ -121,7 +122,7 @@ export class DarkMatterDimensionState extends DimensionState {
   }
 
   get intervalCost() {
-    return this.costScaleInterval.calculateCost(this.data.intervalUpgrades);
+    return this.rawIntervalCost.floor();
   }
 
   get intervalCostIncrease() {
@@ -154,36 +155,6 @@ export class DarkMatterDimensionState extends DimensionState {
     return new Decimal(POWER_DE_COST_MULTS[this.tier - 1]);
   }
 
-  get costScaleDE() {
-    return new ExponentialCostScaling({
-      baseCost: this.adjustedStartingCost.mul(SingularityMilestone.darkDimensionCostReduction.effectOrDefault(1))
-        .times(POWER_DE_START_COST),
-      baseIncrease: this.powerDECostIncrease,
-      costScale: new Decimal(10),
-      scalingCostThreshold: DC.NUMMAX.div(SingularityMilestone.darkDimensionCostReduction.effectOrDefault(1))
-    });
-  }
-
-  get costScaleDM() {
-    return new ExponentialCostScaling({
-      baseCost: this.adjustedStartingCost.mul(SingularityMilestone.darkDimensionCostReduction.effectOrDefault(1))
-        .times(POWER_DM_START_COST),
-      baseIncrease: this.powerDMCostIncrease,
-      costScale: new Decimal(10),
-      scalingCostThreshold: DC.NUMMAX.div(SingularityMilestone.darkDimensionCostReduction.effectOrDefault(1))
-    });
-  }
-
-  get costScaleInterval() {
-    return new ExponentialCostScaling({
-      baseCost: this.adjustedStartingCost.mul(SingularityMilestone.darkDimensionCostReduction.effectOrDefault(1))
-        .times(INTERVAL_START_COST),
-      baseIncrease: this.intervalCostIncrease,
-      costScale: new Decimal(10),
-      scalingCostThreshold: DC.NUMMAX.div(SingularityMilestone.darkDimensionCostReduction.effectOrDefault(1))
-    });
-  }
-
   get realDiff() {
     return this.data.realDiff;
   }
@@ -209,44 +180,47 @@ export class DarkMatterDimensionState extends DimensionState {
       .div(Decimal.log10(INTERVAL_PER_UPGRADE)));
   }
 
+
   buyManyInterval(x) {
-    // eslint-disable-next-line max-len
-    const calc = this.costScaleInterval.getMaxBought(this.data.intervalUpgrades, Currency.darkMatter.value, DC.D1);
-    const quant = calc?.quantity;
-    if (calc === null) return;
-    if (Decimal.lte(x, quant.clampMax(this.maxIntervalPurchases))) {
-      // eslint-disable-next-line max-len
-      Currency.darkMatter.purchase(this.costScaleInterval.calculateCost(this.data.intervalUpgrades.add(Decimal.min(x, this.maxIntervalPurchases)).sub(1)));
-      this.data.intervalUpgrades = this.data.intervalUpgrades.add(Decimal.min(x, this.maxIntervalPurchases));
+    if (Currency.darkMatter.lte(0)) return;
+    const isBought = this.data.intervalUpgrades;
+    const canBuyTotal = Currency.darkMatter.value.div(INTERVAL_START_COST).div(this.adjustedStartingCost).log(
+      this.intervalCostIncrease).add(1).max(0).floor();
+    const gained = new Decimal(x).min(canBuyTotal.sub(isBought)).max(0);
+    const cost = new Decimal(INTERVAL_START_COST).times(this.adjustedStartingCost).times(
+      Decimal.pow(this.intervalCostIncrease, Decimal.max(canBuyTotal.sub(1), isBought).max(0))).floor();
+    if (Currency.darkMatter.gte(cost)) {
+      Currency.darkMatter.purchase(cost);
+      this.data.intervalUpgrades = this.data.intervalUpgrades.add(gained);
     }
-    // eslint-disable-next-line max-len
-    Currency.darkMatter.purchase(this.costScaleInterval.calculateCost(this.data.intervalUpgrades.add(quant.clampMax(this.maxIntervalPurchases)).sub(1)));
-    this.data.intervalUpgrades = this.data.intervalUpgrades.add(quant.clampMax(this.maxIntervalPurchases));
-    // S this.data.intervalUpgrades
   }
 
   buyManyPowerDM(x) {
-    const calc = this.costScaleDM.getMaxBought(this.data.powerDMUpgrades, Currency.darkMatter.value, DC.D1);
-    if (calc === null) return;
-    if (Decimal.lte(x, calc.quantity)) {
-      Currency.darkMatter.purchase(this.costScaleDM.calculateCost(this.data.powerDMUpgrades.add(x).sub(1)));
-      this.data.powerDMUpgrades = this.data.powerDMUpgrades.add(x);
+    if (Currency.darkMatter.lte(0)) return;
+    const isBought = this.data.powerDMUpgrades;
+    const canBuyTotal = Currency.darkMatter.value.div(POWER_DM_START_COST).div(this.adjustedStartingCost).log(
+      this.powerDMCostIncrease).add(1).max(0).floor();
+    const gained = new Decimal(x).min(canBuyTotal.sub(isBought)).max(0);
+    const cost = new Decimal(POWER_DM_START_COST).times(this.adjustedStartingCost).times(
+      Decimal.pow(this.powerDMCostIncrease, Decimal.max(canBuyTotal.sub(1), isBought).max(0))).floor();
+    if (Currency.darkMatter.gte(cost)) {
+      Currency.darkMatter.purchase(cost);
+      this.data.powerDMUpgrades = this.data.powerDMUpgrades.add(gained);
     }
-    Currency.darkMatter.purchase(this.costScaleDM.calculateCost(this.data.powerDMUpgrades.add(calc.quantity.sub(1))));
-    this.data.powerDMUpgrades = this.data.powerDMUpgrades.add(calc.quantity);
-    // S this.data.powerDMUpgrades
   }
 
   buyManyPowerDE(x) {
-    const calc = this.costScaleDE.getMaxBought(this.data.powerDEUpgrades, Currency.darkMatter.value, DC.D1);
-    if (calc === null) return;
-    if (Decimal.lte(x, calc.quantity)) {
-      Currency.darkMatter.purchase(this.costScaleDE.calculateCost(this.data.powerDEUpgrades.add(x).sub(1)));
-      this.data.powerDEUpgrades = this.data.powerDEUpgrades.add(x);
+    if (Currency.darkMatter.lte(0)) return;
+    const isBought = this.data.powerDEUpgrades;
+    const canBuyTotal = Currency.darkMatter.value.div(POWER_DE_START_COST).div(this.adjustedStartingCost).log(
+      this.powerDECostIncrease).add(1).max(0).floor();
+    const gained = new Decimal(x).min(canBuyTotal.sub(isBought)).max(0);
+    const cost = new Decimal(POWER_DE_START_COST).times(this.adjustedStartingCost).times(
+      Decimal.pow(this.powerDECostIncrease, Decimal.max(canBuyTotal.sub(1), isBought).max(0))).floor();
+    if (Currency.darkMatter.gte(cost)) {
+      Currency.darkMatter.purchase(cost);
+      this.data.powerDEUpgrades = this.data.powerDEUpgrades.add(gained);
     }
-    Currency.darkMatter.purchase(this.costScaleDE.calculateCost(this.data.powerDEUpgrades.add(calc.quantity.sub(1))));
-    this.data.powerDEUpgrades = this.data.powerDEUpgrades.add(calc.quantity);
-    // S this.data.powerDEUpgrades
   }
 
   buyInterval() {

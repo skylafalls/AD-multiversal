@@ -12,8 +12,8 @@ class DimBoostRequirement {
   }
 }
 
-export class DimBoost {
-  static get power() {
+export const DimBoost = {
+  get power() {
     if (NormalChallenge(8).isRunning) return DC.D1;
 
     let boost = Effects.max(
@@ -32,24 +32,24 @@ export class DimBoost {
     ).powEffectOf(InfinityUpgrade.dimboostMult.chargedEffect);
     if (GlyphAlteration.isAdded("effarig")) boost = boost.pow(getSecondaryGlyphEffect("effarigforgotten"));
     return boost;
-  }
+  },
 
-  static multiplierToNDTier(tier) {
+  multiplierToNDTier(tier) {
     const normalBoostMult = DimBoost.power.pow(this.purchasedBoosts.add(1).sub(tier)).clampMin(1);
     const imaginaryBoostMult = DimBoost.power.times(ImaginaryUpgrade(24).effectOrDefault(1))
       .pow(this.imaginaryBoosts).clampMin(1);
     return normalBoostMult.times(imaginaryBoostMult);
-  }
+  },
 
-  static get maxDimensionsUnlockable() {
+  get maxDimensionsUnlockable() {
     return NormalChallenge(10).isRunning ? 6 : 8;
-  }
+  },
 
-  static get canUnlockNewDimension() {
+  get canUnlockNewDimension() {
     return DimBoost.purchasedBoosts.add(4).lt(DimBoost.maxDimensionsUnlockable);
-  }
+  },
 
-  static get maxBoosts() {
+  get maxBoosts() {
     if (Ra.isRunning) {
       // Ra makes boosting impossible. Note that this function isn't called
       // when giving initial boosts, so the player will still get those.
@@ -70,36 +70,76 @@ export class DimBoost {
       return DC.D5;
     }
     return DC.BEMAX;
-  }
+  },
 
-  static get canBeBought() {
+  get canBeBought() {
     if (DimBoost.purchasedBoosts.gte(this.maxBoosts)) return false;
     if (player.records.thisInfinity.maxAM.gt(Player.infinityGoal) &&
        (!player.break || Player.isInAntimatterChallenge)) return false;
     return true;
-  }
+  },
 
-  static get lockText() {
+  get lockText() {
     if (DimBoost.purchasedBoosts.gte(this.maxBoosts)) {
       if (Ra.isRunning) return "Locked (Ra's Reality)";
       if (InfinityChallenge(1).isRunning) return "Locked (Infinity Challenge 1)";
       if (NormalChallenge(8).isRunning) return "Locked (8th Antimatter Dimension Autobuyer Challenge)";
     }
     return null;
-  }
+  },
 
-  static get requirement() {
+  get requirement() {
     return this.bulkRequirement(1);
-  }
+  },
 
-  static bulkRequirement(bulk) {
-    const targetResets = DimBoost.purchasedBoosts.add(bulk);
+  get supersonicScalingStart() {
+    return new Decimal(1e7);
+  },
+
+  get metaiunalScalingStart() {
+    return new Decimal(1e8);
+  },
+
+  get lightspeedScalingStart() {
+    return new Decimal(1e12);
+  },
+
+  bulkRequirement(bulk) {
+    let targetResets = DimBoost.purchasedBoosts.add(bulk);
     const tier = Decimal.min(targetResets.add(3), this.maxDimensionsUnlockable).toNumber();
     let amount = DC.D20;
     const discount = Effects.sum(
       TimeStudy(211),
       TimeStudy(222)
     );
+
+    if (targetResets.gte(this.lightspeedScalingStart)) {
+      // ^3 worse scaling (cubic)
+      const lightspeedScaling = 3;
+      targetResets = scale({
+        baseResource: targetResets,
+        scalePower: lightspeedScaling,
+        scaleMode: SCALING_TYPES.POLYNOMIAL,
+        scaleStart: this.lightspeedScalingStart,
+      });
+    }
+
+    if (targetResets.gte(this.metaiunalScalingStart)) {
+      // ^1.25 worse scaling
+      const supersonicScaling = 1.25;
+      targetResets = targetResets.sub(this.metaiunalScalingStart)
+        .pow(supersonicScaling)
+        .add(this.metaiunalScalingStart);
+    }
+
+    if (targetResets.gte(this.supersonicScalingStart)) {
+      // 15x worse scaling
+      const supersonicScaling = 15;
+      targetResets = targetResets.sub(this.supersonicScalingStart)
+        .mul(supersonicScaling)
+        .add(this.supersonicScalingStart);
+    }
+
     if (tier === 6 && NormalChallenge(10).isRunning) {
       amount = amount.add(targetResets.sub(3).mul(DC.D20.sub(discount)).round());
     } else if (tier === 8) {
@@ -117,9 +157,9 @@ export class DimBoost {
     amount = Decimal.round(amount);
 
     return new DimBoostRequirement(tier, amount);
-  }
+  },
 
-  static get unlockedByBoost() {
+  get unlockedByBoost() {
     if (DimBoost.lockText !== null) return DimBoost.lockText;
     const boosts = DimBoost.purchasedBoosts;
     const allNDUnlocked = EternityMilestone.unlockAllND.isReached;
@@ -146,23 +186,23 @@ export class DimBoost {
       (!Pelle.isDoomed || PelleUpgrade.dimBoostResetsNothing.isBought);
     if (areDimensionsKept) return boostEffects[0].toUpperCase() + boostEffects.substring(1);
     return `Reset your Dimensions to ${boostEffects}`;
-  }
+  },
 
-  static get purchasedBoosts() {
+  get purchasedBoosts() {
     return Decimal.fromDecimal(player.dimensionBoosts.floor());
-  }
+  },
 
-  static get imaginaryBoosts() {
+  get imaginaryBoosts() {
     return Ra.isRunning
       ? DC.D0
       : ImaginaryUpgrade(12).effectOrDefault(DC.D0).mul(ImaginaryUpgrade(23).effectOrDefault(DC.D1));
-  }
+  },
 
-  static get totalBoosts() {
+  get totalBoosts() {
     return Decimal.floor(this.purchasedBoosts.add(this.imaginaryBoosts));
-  }
+  },
 
-  static get startingDimensionBoosts() {
+  get startingDimensionBoosts() {
     if (InfinityUpgrade.skipResetGalaxy.isBought) return DC.D4;
     if (InfinityUpgrade.skipReset3.isBought) return DC.D3;
     if (InfinityUpgrade.skipReset2.isBought) return DC.D2;
@@ -277,6 +317,32 @@ function maxBuyDimBoosts() {
   const ad = AntimatterDimension(tier).totalAmount;
   let calcBoosts;
   calcBoosts = ad.sub(amount).div(multiplierPerDB);
+
+  if (calcBoosts.gte(DimBoost.supersonicScalingStart)) {
+    const supersonicScaling = 15;
+    calcBoosts = calcBoosts.sub(DimBoost.supersonicScalingStart).div(
+      supersonicScaling,
+    ).add(DimBoost.supersonicScalingStart);
+  }
+
+  if (calcBoosts.gte(DimBoost.metaiunalScalingStart)) {
+    const supersonicScaling = 1.25;
+    calcBoosts = calcBoosts.sub(DimBoost.metaiunalScalingStart).root(
+      supersonicScaling,
+    ).add(DimBoost.metaiunalScalingStart);
+  }
+
+  if (calcBoosts.gte(DimBoost.lightspeedScalingStart)) {
+    // ^3 worse scaling (cubic)
+    const lightspeedScaling = 3;
+    calcBoosts = scale({
+      baseResource: calcBoosts,
+      scalePower: lightspeedScaling,
+      scaleMode: SCALING_TYPES.POLYNOMIAL,
+      scaleStart: DimBoost.lightspeedScalingStart,
+      isInverted: true,
+    });
+  }
 
 
   if (EternityChallenge(5).isRunning) {

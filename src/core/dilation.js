@@ -114,28 +114,16 @@ export function buyDilationUpgrade(id, bulk = 1) {
 }
 
 export function maxPurchaseDilationUpgrades() {
-  if (Pelle.isDoomed || GameEnd.creditsEverClosed) return false;
-  const dtQuikBuy = Currency.dilatedTime.value.div(100);
-  const ug2CanBulk = Perk.bypassTGReset.isBought && !Pelle.isDoomed;
-  const ug1 = getMaxPurchases(1, dtQuikBuy);
-  const ug2 = getMaxPurchases(1, dtQuikBuy, DilationUpgrade.galaxyThreshold.config.purchaseCap);
-  const ug3 = getMaxPurchases(1, dtQuikBuy);
-  let bought = Decimal.add(ug1.canBuyDelta, ug3.canBuyDelta);
-  if (ug2CanBulk) bought = bought.add(ug2.canBuyDelta);
-  player.dilation.rebuyables[1] = player.dilation.rebuyables[1].add(ug1.canBuyDelta);
-  player.dilation.rebuyables[3] = player.dilation.rebuyables[3].add(ug3.canBuyDelta);
-  if (ug2CanBulk) player.dilation.rebuyables[2] = player.dilation.rebuyables[2].add(ug2.canBuyDelta);
-  Currency.dilatedTime.sub(Decimal.add(ug1.cost, ug3.cost));
-  if (ug2CanBulk) Currency.dilatedTime.sub(ug2CanBulk);
-
-  if (Currency.dilatedTime.value.gt("ee9")) return bought.gt(0);
-  for (let i = 0; i < 4; i++) {
-    if (buyDilationUpgrade(3, 1)) bought = bought.add(1);
-    if (buyDilationUpgrade(1, 1)) bought = bought.add(1);
-    if (ug2CanBulk && buyDilationUpgrade(2, 1)) bought = bought.add(1);
+  let success = false;
+  for (let i = 1; i < 4; i++) {
+    success = buyDilationUpgrade(i, Number.POSITIVE_INFINITY);
   }
-  if (!ug2CanBulk) bought = bought.add(buyDilationUpgrade(2, 1) ? 1 : 0);
-  return bought.gt(0);
+  if (Pelle.isDoomed) {
+    for (let i = 12; i < 15; i++) {
+      success = buyDilationUpgrade(i, Number.POSITIVE_INFINITY);
+    }
+  }
+  return success;
 }
 
 export function getTachyonGalaxyMult(thresholdUpgrade) {
@@ -152,8 +140,13 @@ export function getTachyonGalaxyMult(thresholdUpgrade) {
 export function getDilationGainPerSecond() {
   if (Pelle.isDoomed) {
     const tachyonEffect = Currency.tachyonParticles.value.powEffectOf(PelleRifts.paradox.milestones[1]);
-    return tachyonEffect.timesEffectsOf(DilationUpgrade.dtGain, DilationUpgrade.dtGainPelle, DilationUpgrade.flatDilationMult,
-      GlyphInfo.dilation.pelleEffect).div(1e5);
+    return tachyonEffect.timesEffectsOf(
+      DilationUpgrade.dtGain,
+      DilationUpgrade.dtGainPelle,
+      DilationUpgrade.flatDilationMult,
+      GlyphInfo.dilation.pelleEffect,
+      BreakEternityUpgrade.dtFromUniFragments,
+    ).div(1e5);
   }
   let dtRate = Currency.tachyonParticles.value.timesEffectsOf(
     DilationUpgrade.dtGain,
@@ -164,6 +157,7 @@ export function getDilationGainPerSecond() {
     Ra.unlocks.continuousTTBoost.effects.dilatedTime,
     Ra.unlocks.peakGamespeedDT,
     GlyphEffects.dilationDT.primary,
+    BreakEternityUpgrade.dtFromUniFragments,
   );
   dtRate = dtRate.times(
     Replicanti.amount.add(1).log10().times(GlyphEffects.replicationdtgain.primary.effectValue).clampMin(1));
@@ -196,7 +190,7 @@ export function rewardTP() {
 // act dynamically on this fixed base value elsewhere solves that issue
 export function getBaseTP(antimatter, requireEternity) {
   if (!Player.canEternity && requireEternity) return DC.D0;
-  const am = (isInCelestialReality() || Pelle.isDoomed)
+  const am = (isInCelestialReality() || Pelle.isDoomed || GodlyUpgrade(5).canBeApplied)
     ? antimatter
     : Ra.unlocks.unlockDilationStartingTP.effectOrDefault(antimatter);
   let baseTP = am.max(1).log10().div(400).pow(1.5);

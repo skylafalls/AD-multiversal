@@ -127,6 +127,11 @@ export const GameCache = {
   challengeTimeSum: new Lazy(() => player.challenge.normal.bestTimes.reduce(Decimal.sumReducer)),
 
   infinityChallengeTimeSum: new Lazy(() => player.challenge.infinity.bestTimes.reduce(Decimal.sumReducer)),
+
+  breakEternityADSoftcap: new Lazy(() => {
+    let softcapStart = DC.BIMAX;
+    return softcapStart;
+  }),
 };
 
 EventHub.logic.on(GAME_EVENT.GLYPHS_CHANGED, () => {

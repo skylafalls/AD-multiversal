@@ -204,8 +204,8 @@ export function initializeResourcesAfterEternity() {
   player.records.thisInfinity.realTime = DC.D0;
   player.dimensionBoosts = (EternityMilestone.keepInfinityUpgrades.isReached) ? DC.D4 : DC.D0;
   player.galaxies = (EternityMilestone.keepInfinityUpgrades.isReached) ? DC.D1 : DC.D0;
-  player.partInfinityPoint = 0;
-  player.partInfinitied = 0;
+  player.partInfinityPoint = DC.D0;
+  player.partInfinitied = DC.D0;
   player.IPMultPurchases = DC.D0;
   Currency.infinityPower.reset();
   Currency.timeShards.reset();
@@ -356,11 +356,11 @@ class EPMultiplierState extends GameMechanicState {
     let tempVal = DC.D0;
     let bulk = DC.D1;
     let cur = Currency.eternityPoints.value.max(1);
-    if (cur.gt(this.costIncreaseThresholds[3].pow10().cbrt())) {
+    if (cur.gt(this.costIncreaseThresholds[3].pow10().cbrt()) && !RemedialUpgrade(5).canBeApplied) {
       // At this point, any inaccuracy is pointless.
       return Decimal.log10(cur).root(1.2);
     }
-    if (cur.gt(this.costIncreaseThresholds[3].pow(2))) {
+    if (cur.gt(this.costIncreaseThresholds[3].pow(2)) && !RemedialUpgrade(5).canBeApplied) {
       // 4 newton iterations is close enough
       cur = Decimal.log10(cur);
       // This has a good enough error to suffice, simply by doing a few iterations of newton method.
@@ -378,7 +378,7 @@ class EPMultiplierState extends GameMechanicState {
     // Between these 2 values, the newtons method seems to fall off.
     // To fix this, we will just linearly extrapolate, which will underestimate a bit.
     // Instead of fixing this, we will just make the cost follow this formula.
-    if (cur.gt(this.costIncreaseThresholds[3])) {
+    if (cur.gt(this.costIncreaseThresholds[3]) && !RemedialUpgrade(5).canBeApplied) {
       // 4 newton iterations is close enough
       cur = Decimal.log10(cur);
       const final8k = this.preCalculatedValues[3];
@@ -410,6 +410,11 @@ class EPMultiplierState extends GameMechanicState {
     if (!this.isAffordable) return false;
     if (RealityUpgrade(15).isLockingMechanics) {
       if (!auto) RealityUpgrade(15).tryShowWarningModal();
+      return false;
+    }
+
+    if (RemedialUpgrade(6).isLockingMechanics) {
+      if (!auto) RemedialUpgrade(6).tryShowWarningModal();
       return false;
     }
 
@@ -458,6 +463,9 @@ class EPMultiplierState extends GameMechanicState {
       const countChange = count.sub(this.preCalculatedValues[2]).div(vChange);
       const costChange = v8k.sub(v4k);
       return v4k.add(countChange.mul(costChange)).pow10();
+    }
+    if (RemedialUpgrade(5).canBeApplied) {
+      return DC.E3.pow(count).times(500);
     }
     return DC.E3.pow(count.sub(1334).clampMin(0).pow(1.2).add(count)).times(500);
   }

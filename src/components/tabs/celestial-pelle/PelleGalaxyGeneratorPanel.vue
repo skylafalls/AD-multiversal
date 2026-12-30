@@ -66,6 +66,10 @@ export default {
       player.celestials.pelle.collapsed.galaxies = !this.isCollapsed;
     },
     unlock() {
+      if (RemedialUpgrade(7).isLockingMechanics) {
+        RemedialUpgrade(7).tryShowWarningModal();
+        return;
+      }
       player.celestials.pelle.galaxyGenerator.unlocked = true;
       Pelle.quotes.galaxyGeneratorUnlock.show();
     }

@@ -19,7 +19,7 @@ export class RealityUpgradeAutobuyerState extends AutobuyerState {
 
   tick() {
     const upg = RealityUpgrade(this.id);
-    while (Currency.realityMachines.gte(upg.cost)) upg.purchase();
+    while (Currency.realityMachines.gte(upg.cost)) upg.bulkPurchase();
   }
 
   static get entryCount() { return 5; }

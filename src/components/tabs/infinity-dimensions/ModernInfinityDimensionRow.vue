@@ -1,7 +1,7 @@
 <script>
-import GenericDimensionRowText from "@/components/GenericDimensionRowText";
-import PrimaryButton from "@/components/PrimaryButton";
-import PrimaryToggleButton from "@/components/PrimaryToggleButton";
+import GenericDimensionRowText from "@/components/GenericDimensionRowText.vue";
+import PrimaryButton from "@/components/PrimaryButton.vue";
+import PrimaryToggleButton from "@/components/PrimaryToggleButton.vue";
 
 export default {
   name: "ModernInfinityDimensionRow",
@@ -92,7 +92,12 @@ export default {
       this.baseAmount.copyFrom(dimension.baseAmount);
       this.purchases.copyFrom(dimension.purchases);
       this.amount.copyFrom(dimension.amount);
-      this.rateOfChange.copyFrom(dimension.rateOfChange);
+      if (tier === 8) {
+        EternityChallenge(7).reward.applyEffect(v => this.rateOfChange = v.times(10));
+        if (EternityChallenge(7).isRunning) EternityChallenge(7).applyEffect(v => this.rateOfChange = v.times(10));
+      } else {
+        this.rateOfChange.copyFrom(InfinityDimension(tier + 1).productionPerGameSecond);
+      }
       this.isAutobuyerUnlocked = Autobuyer.infinityDimension(tier).isUnlocked;
       this.cost.copyFrom(dimension.cost);
       this.isAvailableForPurchase = dimension.isAvailableForPurchase;
@@ -126,8 +131,8 @@ export default {
       :tier="tier"
       :name="name"
       :multiplier-text="formatX(multiplier, 2, 1)"
-      :amount-text="format(amount, 2)"
-      :rate="rateOfChange"
+      :amount="amount"
+      :production="rateOfChange"
     />
     <div class="l-dim-row-multi-button-container c-modern-dim-tooltip-container">
       <div class="c-modern-dim-purchase-count-tooltip">

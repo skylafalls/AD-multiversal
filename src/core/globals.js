@@ -62,6 +62,7 @@ export * from "./tickspeed";
 export * from "./dimensions/antimatter-dimension";
 export * from "./dimensions/infinity-dimension";
 export * from "./dimensions/time-dimension";
+export * from "./dimensions/universal-dimension"
 
 export * from "./time-studies";
 
@@ -73,6 +74,7 @@ export * from "./break-infinity-upgrades";
 export * from "./normal-challenges";
 export * from "./infinity-challenges";
 export * from "./eternity";
+export * from "./break-eternity-upgrades.js"
 export * from "./eternity-challenge";
 export * from "./reality";
 export * from "./replicanti";
@@ -89,5 +91,7 @@ export * from "./shop";
 export * from "./tabs";
 export * from "./tab-notifications";
 export * from "./speedrun";
+
+export * from "./multiverse/index.js"
 
 export * from "./automator/script-templates";

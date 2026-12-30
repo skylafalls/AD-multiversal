@@ -30,7 +30,7 @@ export default {
 </script>
 
 <template>
-  <div class="c-prestige-info-blocks">
+  <div :class="cssClass()">
     <HeaderEternityContainer class="l-game-header__eternity" />
     <HeaderCenterContainer class="l-game-header__center" />
     <HeaderInfinityContainer class="l-game-header__infinity" />
@@ -41,9 +41,13 @@ export default {
 .c-prestige-info-blocks {
   display: flex;
   flex-direction: row;
-  height: 24rem;
+  height: 14rem;
   width: 100%;
   color: var(--color-text);
+}
+
+.c-prestige-info-blocks--tall {
+  height: 32rem;
 }
 
 .l-game-header__eternity {

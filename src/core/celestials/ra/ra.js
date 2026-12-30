@@ -205,14 +205,14 @@ class RaPetState extends GameMechanicState {
   get unlocks() {
     return Ra.unlocks.all
       .filter(x => x.pet === this)
-      .sort((a, b) => a.level - b.level);
+      .toSorted((a, b) => a.level - b.level);
   }
 
   tick(realDiff, generateChunks) {
     const seconds = realDiff.div(1000);
     const newMemoryChunks = generateChunks
       ? seconds.mul(this.memoryChunksPerSecond)
-      : 0;
+      : DC.D0;
     // Adding memories from half of the gained chunks this tick results in the best mathematical behavior
     // for very long simulated ticks
     const newMemories = seconds.mul(this.memoryChunks.add(newMemoryChunks.div(2)))
@@ -268,6 +268,7 @@ export const Ra = {
     for (const pet of Ra.pets.all) {
       if (pet.isUnlocked) res = res.mul(pet.memoryProductionMultiplier);
     }
+    res = res.timesEffectOf(BreakEternityUpgrade.memoryChunksMult);
     return res;
   },
   get memoryBoostResources() {
@@ -277,6 +278,7 @@ export const Ra = {
     }
     if (Achievement(168).isUnlocked) boostList.push("Achievement 168");
     if (Ra.unlocks.continuousTTBoost.canBeApplied) boostList.push("current TT");
+    if (BreakEternityUpgrade.memoryChunksMult.canBeApplied) boostList.push("Break Eternity Upgrade 1");
 
     if (boostList.length === 1) return `${boostList[0]}`;
     if (boostList.length === 2) return `${boostList[0]} and ${boostList[1]}`;

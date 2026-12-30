@@ -60,6 +60,12 @@ class BlackHoleUpgradeState {
   }
 }
 
+export function blackHolePowerMultiplierBase() {
+  let mult = new Decimal(1.35)
+    .timesEffectOf(GodlyUpgrade(6));
+  return mult;
+}
+
 class BlackHoleState {
   constructor(id) {
     this.id = id + 1;
@@ -84,7 +90,7 @@ class BlackHoleState {
       id: this.id,
       getAmount: () => this._data.powerUpgrades,
       setAmount: amount => this._data.powerUpgrades = amount,
-      calculateValue: amount => Decimal.pow(1.35, amount).mul(Decimal.div(180, Decimal.pow(2, id))),
+      calculateValue: amount => Decimal.pow(blackHolePowerMultiplierBase(), amount).mul(Decimal.div(180, Decimal.pow(2, id))),
       initialCost: blackHoleCostMultipliers[id].mul(20),
       costMult: DC.D2,
       hasAutobuyer: true
@@ -347,6 +353,10 @@ export const BlackHoles = {
   unlock() {
     if (!this.canBeUnlocked) return;
     player.blackHole[0].unlocked = true;
+    // Reality upgrade 20 can sometimes be purchased before the black hole,
+    // which results in the second black hole being unobtainable until
+    // reality upgrades are reset. This fixes the edge case.
+    if (RealityUpgrade(20).canBeApplied) player.blackHole[1].unlocked = true;
     Currency.realityMachines.purchase(100);
     player.records.timePlayedAtBHUnlock = player.records.totalTimePlayed;
     EventHub.dispatch(GAME_EVENT.BLACK_HOLE_UNLOCKED);

@@ -37,6 +37,16 @@ export const tabs = [
         id: 2,
         hidable: true,
       },
+      {
+        key: "universal",
+        name: "Universal Dimensions",
+        hideAt: 2.5,
+        symbol: "<i class='fa-solid fa-meteor'></i>",
+        component: "UniversalDimensionsTab",
+        condition: () => PlayerProgress.multiverseUnlocked(),
+        id: 3,
+        hidable: true,
+      }
     ]
   },
   {
@@ -334,7 +344,16 @@ export const tabs = [
         condition: () => PlayerProgress.dilationUnlocked() || PlayerProgress.realityUnlocked(),
         id: 3,
         hidable: true,
-      }
+      },
+      {
+        key: "break",
+        name: "Break Eternity",
+        symbol: "<i class='fas fa-clock'></i>",
+        component: "BreakEternityTab",
+        condition: () => PlayerProgress.multiverseUnlocked(),
+        id: 4,
+        hidable: true,
+      },
     ],
   },
   {
@@ -509,11 +528,27 @@ export const tabs = [
     hidable: true,
     subtabs: [
       {
-        key: "upgrades",
-        name: "Multiversl Upgrades",
-        symbol: "<i class='fas fa-arrow-up'></i>",
-        component: "MultiverseUpgradesTab",
+        key: "godly-upgrades",
+        name: "Godly Upgrades",
+        symbol: "<i class='fas fa-arrow-up'></i>₁",
+        component: "GodlyUpgradesTab",
         id: 0,
+        hidable: true,
+      },
+      {
+        key: "remedial-upgrades",
+        name: "Remedial Upgrades",
+        symbol: "<i class='fas fa-arrow-up'></i>₂",
+        component: "RemedialUpgradesTab",
+        id: 1,
+        hidable: true,
+      },
+      {
+        key: "milestones",
+        name: "Multiversal Milestones",
+        symbol: "<i class='fas fa-star'></i>",
+        component: "MultiverseMilestonesTab",
+        id: 2,
         hidable: true,
       },
     ]

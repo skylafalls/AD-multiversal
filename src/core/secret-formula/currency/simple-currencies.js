@@ -55,6 +55,9 @@ export const simpleCur = {
     loc: ["celestials", "pelle", "realityShards"],
   },
   replicanti: {
-    loc: ["replicanti, amount"],
+    loc: ["replicanti", "amount"],
   },
+  universeFragments: {
+    loc: ["multiverse", "universeFragments"]
+  }
 };

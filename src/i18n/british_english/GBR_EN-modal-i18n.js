@@ -110,7 +110,7 @@ Enabling or disabling this option will currently do nothing.`,
   glyphCustomizationSingleModalCannotModifyCompanion: "Companion Glyphs cannot have their symbol modified.",
   glyphCustomizationSlidingModalNote: "You have no custom options for changing Glyph $$SYM$$. $ You have no custom options for changing Glyph colors.",
   glyphDisplayOptionsModalGlyphBackgroundSetting: "Auto $ Light $ Dark",
-  glyphDisplayOptionsModalList: `New Glyph identifier: $ Unequipped Glyph identifier: $ Always show Glyph effect dots: $ 
+  glyphDisplayOptionsModalList: `New Glyph identifier: $ Unequipped Glyph identifier: $ Always show Glyph effect dots: $
   Fancy Glyph borders: $ Always show Glyph Info: $ High-cotrast rarity colors: $ Swap border and symbol colors`,
   glyphDisplayOptionsModalTopLabel: "Glyph Display Options",
   glyphDisplayOptionsModalGlyphBGcol: "Glyph BG color: $1aX",
@@ -341,11 +341,11 @@ increase the cost of Antimatter Galaxies, nor is it affected by multipliers to A
   awayProgressModalHideNote: "Note: Click an entry to hide it in the future",
   breakModalTitle: "You are Breaking Infinity",
   breakModalText: `Breaking Infinity will allow you to gain antimatter past $1aX, and allow you to read numbers past $1aX. $ \
-  Dimensions and Tickspeed Upgrades will scale in cost faster after $2aX$AM$$!$. $ 
+  Dimensions and Tickspeed Upgrades will scale in cost faster after $2aX$AM$$!$. $
   You will gain additional Infinity Points on Big Crunch based on antimatter produced over $1aX $ \
   It will also unlock Break Infinity Upgrades and max all Normal Challenge Autobuyers.`,
   breakModalTextHasEternitied: `Breaking Infinity will allow you to gain antimatter past $1aX. $ \
-  Dimensions and Tickspeed Upgrades will scale in cost faster after $2aX$AM$$!$. $ 
+  Dimensions and Tickspeed Upgrades will scale in cost faster after $2aX$AM$$!$. $
   You will gain additional Infinity Points on Big Crunch based on antimatter produced over $1aX`,
   breakModalButton: "Break",
   changelogModalTitle: "Changelog",
@@ -654,7 +654,7 @@ in a different run, you will get the same options for Glyphs.`,
   requirement check for this upgrade and prevent this message from reappearing unless you turn it back on.`,
   upgradeLockModalNeitherDoesAction: "Neither of these options will perform the action you just attempted, so you will need to try again",
   upgradeLockModalDisableLock: "Disable Lock",
-  upgradeLockModaliUrU: "Imaginary Upgrade$Reality Upgrade",
+  upgradeLockModaliUrU: "Imaginary Upgrade$Reality Upgrade$Godly Upgrade$Remedial Upgrade",
   glyphUndoOnly: "Glyph Undo can only undo with a Reality!",
   // Everything beyond this point are "false modals" in that they dont have their own files, and so will eventually go to the top.
   // Since I am only doing the modals folder in components so far, these remain here as legacy strings. Do not touch them, please.

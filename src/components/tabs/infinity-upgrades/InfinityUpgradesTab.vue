@@ -87,6 +87,7 @@ export default {
       this.ipMultHardCap = GameDatabase.infinity.upgrades.ipMult.costCap;
       this.eternityUnlocked = PlayerProgress.current.isEternityUnlocked;
       this.bottomRowUnlocked = Achievement(41).isUnlocked;
+      this.uncappedDoubleIP = RemedialUpgrade(5).canBeApplied;
     },
     btnClassObject(column) {
       const classObject = {
@@ -169,7 +170,7 @@ export default {
         :class="btnClassObject(1)"
       />
     </div>
-    <div v-if="eternityUnlocked && bottomRowUnlocked">
+    <div v-if="eternityUnlocked && bottomRowUnlocked && !uncappedDoubleIP">
       {{ i18n("inf", "ipxNote", [formatPostBreak(ipMultSoftCap), formatPostBreak(ipMultHardCap)]) }}
     </div>
   </div>

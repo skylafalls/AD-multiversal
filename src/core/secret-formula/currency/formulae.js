@@ -13,7 +13,7 @@ export const formulae = {
         Achievement(103),
         TimeStudy(111)
       );
-      const ip = player.break
+      let ip = player.break
         ? Decimal.pow10(player.records.thisInfinity.maxAM.max(1).log10().div(div).sub(0.75))
         : Decimal.div(308, div);
       return ip;
@@ -23,7 +23,7 @@ export const formulae = {
       let ip = value;
       if (allowCap) ip = (Effarig.isRunning && Effarig.currentStage === EFFARIG_STAGES.ETERNITY) ? ip.max(1e200) : ip;
       if (Pelle.isDisabled("IPMults")) {
-        return ip.timesEffectsOf(PelleRifts.vacuum, GlyphInfo.infinity.pelleEffect).floor();
+        return ip.timesEffectsOf(PelleRifts.vacuum, GlyphInfo.infinity.pelleEffect).powEffectOf(GodlyUpgrade(2)).floor();
       }
       if (Teresa.isRunning) {
         ip = ip.pow(0.55);
@@ -36,6 +36,7 @@ export const formulae = {
       if (GlyphAlteration.isAdded("infinity")) {
         ip = ip.pow(getSecondaryGlyphEffect("infinityIP"));
       }
+      ip = ip.powEffectOf(GodlyUpgrade(2));
       return ip;
     },
 
@@ -76,7 +77,11 @@ export const formulae = {
     nerfedFinal: (value, allowCap = true) => {
       let ep = value;
       if (Pelle.isDisabled("IPMults")) {
-        return ep.timesEffectsOf(GlyphInfo.time.pelleEffect, PelleRifts.vacuum.milestones[2]).floor();
+        return ep.timesEffectsOf(GlyphInfo.time.pelleEffect, PelleRifts.vacuum.milestones[2])
+          .powEffectsOf(
+            GodlyUpgrade(2),
+            BreakEternityUpgrade.epMult,
+          ).floor();
       }
       ep = ep.times(GameCache.totalEPMult.value);
       if (Teresa.isRunning) {
@@ -89,6 +94,10 @@ export const formulae = {
       if (GlyphAlteration.isAdded("time")) {
         ep = ep.pow(getSecondaryGlyphEffect("timeEP"));
       }
+      ep = ep.powEffectsOf(
+        GodlyUpgrade(2),
+        BreakEternityUpgrade.epMult
+      );
       return ep;
     },
 
@@ -130,6 +139,7 @@ export const formulae = {
         rm = DC.E3.pow(nerfRM.div(4000).sub(1));
       }
       rm = rm.mul(GameCache.totalRMMult.value);
+      rm = rm.powEffectOf(GodlyUpgrade(2));
       if (allowCap) rm = rm.clampMax(Currency.realityMachines.hardcap);
       return rm;
     },

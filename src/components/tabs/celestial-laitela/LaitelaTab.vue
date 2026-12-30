@@ -25,6 +25,7 @@ export default {
       isDoomed: false,
       darkMatter: new Decimal(0),
       darkMatterGain: new Decimal(0),
+      dmHardcap: new Decimal(0),
       isDMCapped: false,
       maxDarkMatter: new Decimal(0),
       darkEnergy: new Decimal(0),
@@ -49,7 +50,8 @@ export default {
     update() {
       this.isDoomed = Pelle.isDoomed;
       this.darkMatter.copyFrom(Currency.darkMatter.value);
-      this.isDMCapped = this.darkMatter.eq(Number.MAX_VALUE);
+      this.dmHardcap.copyFrom(Currency.darkMatter.hardcap);
+      this.isDMCapped = this.darkMatter.eq(this.dmHardcap);
       this.maxDarkMatter.copyFrom(Currency.darkMatter.max);
       this.darkEnergy.copyFrom(player.celestials.laitela.darkEnergy);
       this.matterExtraPurchasePercentage.copyFrom(Laitela.matterExtraPurchaseFactor.sub(1));

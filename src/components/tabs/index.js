@@ -41,7 +41,11 @@ import TimeDilationTab from "./time-dilation/TimeDilationTab";
 import TimeDimensionsTab from "./time-dimensions/TimeDimensionsTab";
 import TimeStudiesTab from "./time-studies/TimeStudiesTab";
 import VTab from "./celestial-v/VTab";
-import MultiverseUpgradesTab from "./multiverse-upgrades/MultiverseUpgradesTab.vue";
+import UniversalDimensionsTab from "./universal-dimensions/UniversalDimensionsTab.vue";
+import GodlyUpgradesTab from "./godly-upgrades/GodlyUpgradesTab.vue";
+import RemedialUpgradesTab from "./remedial-upgrades/RemedialUpgradesTab.vue";
+import BreakEternityTab from "./break-eternity/BreakEternityTab.vue";
+import MultiverseMilestonesTab from "./multiverse-milestones/MultiverseMilestonesTab.vue";
 
 const TabComponents = {
   AntimatterDimensionsTab,
@@ -88,7 +92,11 @@ const TabComponents = {
   MultiplierBreakdownTab,
 
   // Multiverse stuff
-  MultiverseUpgradesTab,
+  GodlyUpgradesTab,
+  RemedialUpgradesTab,
+  UniversalDimensionsTab,
+  BreakEternityTab,
+  MultiverseMilestonesTab,
 };
 
 export default TabComponents;

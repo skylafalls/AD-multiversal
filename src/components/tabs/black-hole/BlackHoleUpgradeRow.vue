@@ -35,7 +35,7 @@ export default {
     powerConfig() {
       return {
         upgrade: this.blackHole.powerUpgrade,
-        description: () => `Make ${this.blackHoleDescription} ${formatPercents(0.35)} stronger`,
+        description: () => `Make ${this.blackHoleDescription} ${blackHolePowerMultiplierBase().gte(10) ? formatX(blackHolePowerMultiplierBase(), 2, 2) : formatPercents(blackHolePowerMultiplierBase().sub(1))} stronger`,
         effectTitle: "Current power",
         formatEffect: value => `${formatX(value, 2, 2)}`
       };

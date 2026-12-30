@@ -5,7 +5,7 @@ export default {
     return {
       requirement: {
         tier: 1,
-        amount: new Decimal()
+        amount: new Decimal(),
       },
       isBuyable: false,
       purchasedBoosts: new Decimal(),
@@ -15,6 +15,9 @@ export default {
       creditsClosed: false,
       requirementText: null,
       hasTutorial: false,
+      supersonicScalingStart: new Decimal(0),
+      metaiunalScalingStart: new Decimal(0),
+      lightspeedScalingStart: new Decimal(0),
     };
   },
   computed: {
@@ -42,12 +45,25 @@ export default {
         "o-pelle-disabled-pointer": this.creditsClosed
       };
     },
-    baseText() {
-      return i18n("other", "adDimboostModern_dimboost", [this.boostCountText]);
+    dimBoostName() {
+      if (this.purchasedBoosts.lt(5)) {
+        return "Shift";
+      }
+
+      if (this.purchasedBoosts.gte(this.lightspeedScalingStart)) {
+        return "Lightspeed";
+      }
+
+      if (this.purchasedBoosts.gte(this.metaiunalScalingStart)) {
+        return "Metaiunal";
+      }
+
+      if (this.purchasedBoosts.gte(this.supersonicScalingStart)) {
+        return "Supersonic";
+      }
+
+      return "Boost";
     },
-    reqText() {
-      return i18n("other", "adDimboostModern_dbCost", [formatInt(this.requirement.amount), this.dimName]);
-    }
   },
   methods: {
     update() {
@@ -60,21 +76,28 @@ export default {
       this.lockText = DimBoost.lockText;
       this.unlockedByBoost = DimBoost.unlockedByBoost;
       this.creditsClosed = GameEnd.creditsEverClosed;
-      if (this.isDoomed) this.requirementText = formatInt(this.purchasedBoosts);
+      if (this.isDoomed) {
+        this.requirementText = formatInt(this.purchasedBoosts);
+      }
       this.hasTutorial = Tutorial.isActive(TUTORIAL_STATE.DIMBOOST);
+      this.supersonicScalingStart.copyFrom(DimBoost.supersonicScalingStart);
+      this.metaiunalScalingStart.copyFrom(DimBoost.metaiunalScalingStart);
+      this.lightspeedScalingStart.copyFrom(DimBoost.lightspeedScalingStart);
     },
     dimensionBoost(bulk) {
-      if (!DimBoost.requirement.isSatisfied || !DimBoost.canBeBought) return;
+      if (!DimBoost.requirement.isSatisfied || !DimBoost.canBeBought) {
+        return;
+      }
       manualRequestDimensionBoost(bulk);
-    }
-  }
+    },
+  },
 };
 </script>
 
 <template>
   <div class="reset-container dimboost">
-    <h4>{{ baseText }}</h4>
-    <span>{{ reqText }}</span>
+    <h4>Dimension {{ dimBoostName }} ({{ boostCountText }})</h4>
+    <span>Requires: {{ formatInt(requirement.amount) }} {{ dimName }} Antimatter D</span>
     <button
       :class="classObject"
       @click.exact="dimensionBoost(true)"

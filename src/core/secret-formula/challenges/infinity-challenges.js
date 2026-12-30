@@ -5,7 +5,7 @@ export const infinityChallenges = [
     goal: DC.E650,
     isQuickResettable: true,
     reward: {
-      description: () => i18n("chall", "ic1rew", [formatX(1.3, 1, 1)]),
+      description: () => i18n("chall", "ic1rew", [formatX(1.3, 1, 1)], true)[1],
       effect: () => Math.pow(1.3, InfinityChallenges.completed.length),
       formatEffect: value => formatX(value, 1, 1)
     },
@@ -20,7 +20,7 @@ export const infinityChallenges = [
       description: () => i18n("chall", "ic2rew", [
         Sacrifice.getSacrificeDescription({ "InfinityChallenge2isCompleted": false }),
         Sacrifice.getSacrificeDescription({ "InfinityChallenge2isCompleted": true })
-      ]),
+      ], true)[1],
     },
     unlockAM: DC.E11000,
   },
@@ -32,7 +32,7 @@ export const infinityChallenges = [
     effect: () => Decimal.pow(player.galaxies.times(0.005).add(1.05), player.tickspeed.bought),
     formatEffect: value => formatX(value, 2, 2),
     reward: {
-      description: () => i18n("chall", "ic3rew"),
+      description: () => i18n("chall", "ic3rew", true)[1],
       effect: () => (Laitela.continuumActive
         ? Decimal.pow(player.galaxies.times(0.005).add(1.05), Tickspeed.continuumValue)
         : Decimal.pow(player.galaxies.times(0.005).add(1.05), player.tickspeed.bought)),
@@ -47,7 +47,7 @@ export const infinityChallenges = [
     isQuickResettable: true,
     effect: 0.25,
     reward: {
-      description: () => i18n("chall", "ic4rew", [formatPow(1.05, 2, 2)]),
+      description: () => i18n("chall", "ic4rew", [formatPow(1.05, 2, 2)], true)[1],
       effect: 1.05
     },
     unlockAM: DC.E14000,
@@ -58,7 +58,7 @@ export const infinityChallenges = [
     goal: DC.E16500,
     isQuickResettable: true,
     reward: {
-      description: () => i18n("chall", "ic5rew", [formatPercents(0.1), formatInt(1)]),
+      description: () => i18n("chall", "ic5rew", [formatPercents(0.1), formatInt(1)], true)[1],
       effect: 1.1
     },
     unlockAM: DC.E18000,
@@ -71,7 +71,7 @@ export const infinityChallenges = [
     effect: () => Currency.matter.value.clampMin(1),
     formatEffect: value => `/${format(value, 1, 2)}`,
     reward: {
-      description: () => i18n("chall", "ic6rew"),
+      description: () => i18n("chall", "ic6rew", true)[1],
       effect: () => Tickspeed.perSecond.pow(0.0005),
       formatEffect: value => formatX(value, 2, 2)
     },
@@ -95,7 +95,7 @@ export const infinityChallenges = [
     isQuickResettable: false,
     effect: 10,
     reward: {
-      description: () => i18n("chall", "ic7rew", [formatX(4)]),
+      description: () => i18n("chall", "ic7rew", [formatX(4)], true)[1],
       effect: 4
     },
     unlockAM: DC.E23000,
@@ -108,7 +108,7 @@ export const infinityChallenges = [
     effect: () => DC.D0_8446303389034288.pow(
       Decimal.max(0, player.records.thisInfinity.time.sub(player.records.thisInfinity.lastBuyTime))),
     reward: {
-      description: () => i18n("chall", "ic8rew"),
+      description: () => i18n("chall", "ic8rew", true)[1],
       effect: () => AntimatterDimension(1).multiplier.times(AntimatterDimension(8).multiplier).pow(0.02),
       formatEffect: value => formatX(value, 2, 2)
     },

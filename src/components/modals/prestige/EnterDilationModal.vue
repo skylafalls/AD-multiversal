@@ -19,7 +19,7 @@ export default {
       if (player.dilation.lastEP.eq(-1)) {
         return i18n("modal", "dilationModalFirst");
       }
-      if (!isInCelestialReality() && Ra.unlocks.unlockDilationStartingTP.canBeApplied) {
+      if ((!isInCelestialReality() && Ra.unlocks.unlockDilationStartingTP.canBeApplied) || GodlyUpgrade(5).canBeApplied) {
         return i18n("modal", "dilationModalTeresaReward", [formatInt(25)]);
       }
       return i18n("modal", "dilationModalLastDilation", [[x => format(x, 2, 2), player.dilation.lastEP]]);
