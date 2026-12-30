@@ -41,6 +41,7 @@ import TimeDilationTab from "./time-dilation/TimeDilationTab";
 import TimeDimensionsTab from "./time-dimensions/TimeDimensionsTab";
 import TimeStudiesTab from "./time-studies/TimeStudiesTab";
 import VTab from "./celestial-v/VTab";
+import MultiverseUpgradesTab from "./multiverse-upgrades/MultiverseUpgradesTab.vue";
 
 const TabComponents = {
   AntimatterDimensionsTab,
@@ -84,7 +85,10 @@ const TabComponents = {
   AlchemyTab,
   CelestialNavigationTab,
   ShopTab,
-  MultiplierBreakdownTab
+  MultiplierBreakdownTab,
+
+  // Multiverse stuff
+  MultiverseUpgradesTab,
 };
 
 export default TabComponents;

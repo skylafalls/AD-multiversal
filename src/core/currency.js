@@ -508,3 +508,43 @@ Currency.galaxyGeneratorGalaxies = new class extends DecimalCurrency {
       player.celestials.pelle.galaxyGenerator.spentGalaxies.add(spent);
   }
 }();
+
+Currency.remnants = new class extends DecimalCurrency {
+  get value() {
+    return player.celestials.pelle.remnnats;
+  }
+
+  set value(value) {
+    player.celestials.pelle.remnnats = value;
+  }
+}();
+
+Currency.realityShards = new class extends DecimalCurrency {
+  get value() {
+    return player.celestials.pelle.realityShards;
+  }
+
+  set value(value) {
+    player.celestials.pelle.realityShards = value;
+  }
+}();
+
+Currency.godParticles = new class extends DecimalCurrency {
+  get value() {
+    return player.multiverse.godParticles;
+  }
+
+  set value(value) {
+    player.multiverse.godParticles = value;
+  }
+}();
+
+Currency.multiversalRemains = new class extends DecimalCurrency {
+  get value() {
+    return player.multiverse.remains;
+  }
+
+  set value(value) {
+    player.multiverse.remains = value;
+  }
+}();

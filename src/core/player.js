@@ -259,6 +259,7 @@ window.player = {
       maxGlyphs: 0,
       slowestBH: DC.D1,
     },
+    multiverse: {},
     permanent: {
       emojiGalaxies: DC.D0,
       singleTickspeed: 0,
@@ -284,6 +285,9 @@ window.player = {
     recentRealities: Array.range(0, 10).map(() =>
       // True Time, Real Time, Time, RM, Realities, RM xLast, Realities xLast, Challenge, Glyph Level, Shards, projIM
       [Number.MAX_VALUE, DC.BEMAX, DC.BEMAX, DC.D1, DC.D1, DC.D1, DC.D1, "", DC.D0, DC.D0, DC.D0]),
+    // True time, real time, time, multiverses, god particles, multiversal remains
+    recentMultiverses: Array.range(0, 10).map(() =>
+      [Number.MAX_VALUE, DC.BEMAX, DC.BEMAX, DC.D1, DC.D1, DC.D1]),
     thisBoost: {
       time: DC.D0,
       realTime: DC.D0,
@@ -367,6 +371,24 @@ window.player = {
       iMCapSet: [],
       laitelaSet: [],
     },
+    thisMultiverse: {
+      time: DC.D0,
+      realTime: DC.D0,
+      trueTime: 0,
+      GPmin: DC.D0,
+      MRmin: DC.D0,
+      bestAM: DC.D0,
+    },
+    bestMultiverse: {
+      time: DC.BEMAX,
+      realTime: DC.BEMAX,
+      trueTime: Number.MAX_VALUE,
+      GP: DC.D0,
+      MR: DC.D0,
+      GPmin: DC.D0,
+      MRmin: DC.D0,
+      bestAM: DC.D0,
+    }
   },
   speedrun: {
     isUnlocked: false,
@@ -419,10 +441,10 @@ window.player = {
     studies: [],
     shopMinimized: false,
     preferredPaths: [[], 0],
-    presets: new Array(6).fill({
+    presets: Array.from({ length: 6 }, () => ({
       name: "",
       studies: "",
-    }),
+    })),
   },
   eternityChalls: {},
   respec: false,
@@ -466,10 +488,10 @@ window.player = {
         reality: DC.D0
       },
       undo: [],
-      sets: new Array(7).fill({
+      sets: Array.from({ length: 7 }, () => ({
         name: "",
         glyphs: [],
-      }),
+      })),
       protectedRows: 2,
       filter: {
         select: AUTO_GLYPH_SCORE.LOWEST_SACRIFICE,
@@ -787,6 +809,11 @@ window.player = {
       showBought: false,
     }
   },
+  multiverse: {
+    resets: DC.D0,
+    godParticles: DC.D0,
+    remains: DC.D0,
+  },
   isGameEnd: false,
   tabNotifications: new Set(),
   triggeredTabNotificationBits: 0,
@@ -1058,6 +1085,10 @@ export const Player = {
     const glyphCount = player.requirementChecks.reality.maxGlyphs;
     // This switch case intentionally falls through because every lower layer should be reset as well
     switch (key) {
+      case "multiverse": {
+        player.requirementChecks.multiverse = {};
+      }
+      // oxlint-disable-next-line no-fallthrough
       case "reality":
         player.requirementChecks.reality = {
           noAM: true,
@@ -1093,16 +1124,16 @@ export const Player = {
         };
         break;
       default:
-        throw Error("Unrecognized prestige layer for requirement reset");
+        throw new Error("Unrecognized prestige layer for requirement reset");
     }
   }
 };
 
-export function guardFromNaNValues(obj) {
-  function isObject(ob) {
-    return ob !== null && typeof ob === "object" && !isDecimal(ob);
-  }
+function isObject(ob) {
+  return ob !== null && typeof ob === "object" && !isDecimal(ob);
+}
 
+export function guardFromNaNValues(obj) {
   for (const key in obj) {
     if (!Object.prototype.hasOwnProperty.call(obj, key)) continue;
 

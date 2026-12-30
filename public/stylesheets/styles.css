@@ -82,6 +82,7 @@ html {
   --color-reality-light: #d5ffd7;
   --color-reality-dark: #0a790c;
   --color-celestials: #5151ec;
+  --color-multiverse: #9d00ff;
   --color-prestige--accent: white;
 
   --color-teresa--base: #5151ec;
@@ -752,6 +753,16 @@ button:focus {
 
 .o-tab-btn--celestial:hover {
   background: var(--color-celestials);
+}
+
+.o-tab-btn--multiverse {
+  color: var(--color-multiverse);
+  background-color: var(--color-prestige--accent);
+  border-color: var(--color-multiverse);
+}
+
+.o-tab-btn--multiverse:hover {
+  background: var(--color-multiverse);
 }
 
 /* #endregion tab buttons */

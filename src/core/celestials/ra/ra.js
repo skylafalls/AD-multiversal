@@ -249,6 +249,7 @@ export const Ra = {
     }
   },
   // Dev/debug function for easier testing
+  // Not a dev function anymore
   reset() {
     const data = player.celestials.ra;
     data.unlockBits = 0;

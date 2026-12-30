@@ -12,7 +12,11 @@ export class PlayerProgress {
   }
 
   get isRealityUnlocked() {
-    return new Decimal(this._player.realities).gt(0) || this.hasFullCompletion;
+    return new Decimal(this._player.realities).gt(0) || this.isMultiverseUnlocked;
+  }
+
+  get isMultiverseUnlocked() {
+    return new Decimal(this._player.multiverse.resets).gt(0) || this.hasFullCompletion;
   }
 
   get hasFullCompletion() {
@@ -49,6 +53,10 @@ export class PlayerProgress {
 
   static realityUnlocked() {
     return PlayerProgress.current.isRealityUnlocked;
+  }
+
+  static multiverseUnlocked() {
+    return PlayerProgress.current.isMultiverseUnlocked;
   }
 
   static gameBeaten() {

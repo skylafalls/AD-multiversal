@@ -6,6 +6,7 @@ window.PRESTIGE_EVENT = {
   INFINITY: 2,
   ETERNITY: 3,
   REALITY: 4,
+  MULTIVERSE: 5,
 };
 
 function deepFreeze(obj) {
@@ -394,6 +395,8 @@ window.PROGRESS_STAGE = {
   IMAGINARY_MACHINES: 15,
   LAITELA: 16,
   PELLE: 17,
+
+  EARLY_MULTIVERSE: 18,
 };
 
 window.SPEEDRUN_SEED_STATE = {

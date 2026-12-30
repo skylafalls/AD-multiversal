@@ -10,6 +10,22 @@ export default {
     HeaderEternityContainer,
     HeaderInfinityContainer,
   },
+  data() {
+    return {
+      reachedMultiverse: false,
+    };
+  },
+  methods: {
+    update() {
+      this.reachedMultiverse = PlayerProgress.multiverseUnlocked();
+    },
+    cssClass() {
+      return {
+        "c-prestige-info-blocks": true,
+        "c-prestige-info-blocks--tall": this.reachedMultiverse,
+      };
+    }
+  }
 };
 </script>
 
@@ -25,7 +41,7 @@ export default {
 .c-prestige-info-blocks {
   display: flex;
   flex-direction: row;
-  height: 14rem;
+  height: 24rem;
   width: 100%;
   color: var(--color-text);
 }

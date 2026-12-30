@@ -79,6 +79,7 @@ export * from "./replicanti";
 export * from "./time-theorems";
 export * from "./reality-upgrades";
 export * from "./imaginary-upgrades";
+export * from "./multiverse"
 export * from "./perks";
 export * from "./dilation";
 export * from "./black-hole";

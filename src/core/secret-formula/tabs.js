@@ -498,5 +498,24 @@ export const tabs = [
         hidable: true
       }
     ]
-  }
+  },
+  {
+    key: "multiverse",
+    name: "Multiverse",
+    hideAt: 2.4,
+    UIClass: "o-tab-btn--multiverse",
+    condition: () => PlayerProgress.multiverseUnlocked(),
+    id: 11,
+    hidable: true,
+    subtabs: [
+      {
+        key: "upgrades",
+        name: "Multiversl Upgrades",
+        symbol: "<i class='fas fa-arrow-up'></i>",
+        component: "MultiverseUpgradesTab",
+        id: 0,
+        hidable: true,
+      },
+    ]
+  },
 ];
